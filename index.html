@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="vi" data-font="editorial" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ăn Gì Hôm Nay? — Thực Đơn Quán Ngon Sài Gòn (351 Món)</title>
+  <!-- Google Fonts chuẩn tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Mali:wght@500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet 1.9.4 & MarkerCluster 1.5.3 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <style>
+    /* =====================================================================
+       THEME TOKENS — Thực Đơn Quán Ngon Sài Gòn & Sài Gòn Về Đêm
+    ===================================================================== */
+    :root {
+      --bg-paper: #FAF5EC;
+      --bg-card: #FFFDF8;
+      --bg-subtle: #F2EADB;
+      --ink: #1F1A17;
+      --ink-muted: #5C4F45;
+      --ink-soft: #857568;
+      --chili: #C43C29;
+      --chili-dark: #9E2C1C;
+      --pandan: #2D5D4B;
+      --turmeric: #D98F1E;
+      --border: rgba(31, 26, 23, 0.22);
+      --border-strong: #1F1A17;
+      --shadow-tactile: 3px 3px 0 rgba(31, 26, 23, 0.14);
+      --shadow-tactile-lg: 5px 5px 0 rgba(31, 26, 23, 0.16);
+      --noise-opacity: 0.035;
+
+      /* Default Font Mood: Tạp chí (Editorial) */
+      --font-display: 'Lora', Georgia, serif;
+      --font-body: 'Source Sans 3', 'Be Vietnam Pro', system-ui, sans-serif;
+      --font-hand: 'Patrick Hand', cursive;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    html[data-font="bistro"] {
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+      --font-hand: 'Patrick Hand', cursive;
+    }
+
+    html[data-font="hand"] {
+      --font-display: 'Mali', cursive;
+      --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+      --font-hand: 'Patrick Hand', cursive;
+    }
+
+    html[data-theme="dark"] {
+      --bg-paper: #171310;
+      --bg-card: #221C18;
+      --bg-subtle: #2C241E;
+      --ink: #F5ECE0;
+      --ink-muted: #CBBBA8;
+      --ink-soft: #9A8A79;
+      --chili: #E05A47;
+      --chili-dark: #C43C29;
+      --pandan: #4FA080;
+      --turmeric: #F0AC3E;
+      --border: rgba(245, 236, 224, 0.18);
+      --border-strong: rgba(245, 236, 224, 0.55);
+      --shadow-tactile: 3px 3px 0 rgba(0, 0, 0, 0.45);
+      --shadow-tactile-lg: 5px 5px 0 rgba(0, 0, 0, 0.52);
+      --noise-opacity: 0.045;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* SVG Noise Paper Grain Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: var(--noise-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .font-display { font-family: var(--font-display); line-height: 1.28; }
+    .font-hand { font-family: var(--font-hand); }
+    .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Tactile Print Menu Surfaces */
+    .menu-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-tactile);
+      border-radius: 14px;
+    }
+    .menu-card-strong {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-tactile-lg);
+      border-radius: 16px;
+    }
+    .menu-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    /* Tactile Buttons */
+    .btn-chili {
+      background-color: var(--chili);
+      color: #FFFDF8;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 3px 3px 0 var(--border-strong);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-chili:hover { background-color: var(--chili-dark); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
+    .btn-chili:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border-strong); }
+
+    .btn-paper {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      box-shadow: 2px 2px 0 rgba(31, 26, 23, 0.1);
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-paper:hover { background-color: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn-paper:active { transform: translate(1px, 1px); }
+
+    /* Vintage Stamp */
+    .stamp {
+      font-family: var(--font-hand);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border: 2px solid var(--chili);
+      color: var(--chili);
+      border-radius: 6px;
+      transform: rotate(-4deg);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: rgba(255, 253, 248, 0.85);
+    }
+    html[data-theme="dark"] .stamp {
+      background: rgba(23, 19, 16, 0.85);
+    }
+    .stamp-pandan { border-color: var(--pandan); color: var(--pandan); transform: rotate(2deg); }
+
+    /* Inputs & Selects */
+    .menu-input {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: var(--font-body);
+    }
+    .menu-input:focus { outline: none; border-color: var(--chili); box-shadow: 0 0 0 2px rgba(196, 60, 41, 0.16); }
+
+    /* Animations */
+    .dish-photo { opacity: 0; transition: opacity 0.45s ease; }
+    .dish-photo.loaded { opacity: 1; }
+    @keyframes slotPop {
+      0% { transform: scale(0.96) translateY(6px); opacity: 0.7; }
+      60% { transform: scale(1.015) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-slot-pop { animation: slotPop 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9990;
+    }
+
+    /* Leaflet polish */
+    .leaflet-container { font-family: var(--font-body) !important; border-radius: 10px; z-index: 10; }
+    .leaflet-popup-content-wrapper { border-radius: 10px; border: 1.5px solid #1F1A17; box-shadow: 4px 4px 0 rgba(31,26,23,0.18); padding: 0; overflow: hidden; }
+    .leaflet-popup-content { margin: 0 !important; min-width: 230px; }
+    .custom-pin {
+      display: flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 2px solid #FFFDF8;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+    }
+    .custom-pin > span { transform: rotate(45deg); font-size: 14px; line-height: 1; }
+    .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background-color: rgba(196, 60, 41, 0.25) !important; }
+    .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div { background-color: #C43C29 !important; color: #fff !important; font-family: var(--font-mono); font-weight: 700 !important; }
+
+    /* Scrollbar hide */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Toast */
+    #toast-container { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); z-index: 9995; pointer-events: none; }
+    @media (min-width: 768px) { #toast-container { bottom: 26px; } }
+    .toast-item { pointer-events: auto; animation: slotPop 0.22s ease; }
+
+    /* Popover */
+    .settings-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: min(320px, 90vw);
+      z-index: 60;
+    }
+
+    /* Dashed Divider */
+    .menu-divider { border-top: 1.5px dashed var(--border); }
+
+    /* Range slider */
+    input[type="range"] { accent-color: var(--chili); }
+
+    /* Wheel pointer bounce */
+    @keyframes pointerTick {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      40% { transform: translateX(-50%) rotate(-18deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+    .pointer-tick { animation: pointerTick 0.1s ease-out; }
+  </style>
+</head>
+<body class="pb-24 md:pb-12">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 border-b-[1.5px]" style="background-color: var(--bg-paper); border-color: var(--border-strong);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border-[1.5px]" style="background-color: var(--chili); color: #fff; border-color: var(--border-strong); box-shadow: 2px 2px 0 var(--border-strong);">🍜</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-base sm:text-lg font-bold tracking-tight truncate leading-tight">Ăn Gì Hôm Nay?</h1>
+          </div>
+          <p class="text-[11px] font-medium flex items-center gap-1.5" style="color: var(--ink-muted);">
+            <span id="audio-dot" class="inline-block w-2 h-2 rounded-full bg-amber-500" title="Chạm trang để bật âm thanh"></span>
+            <span id="header-count" class="font-mono-num">351 món Sài Gòn</span>
+            <span class="hidden sm:inline" id="audio-status-label">• Chạm để sẵn sàng âm thanh</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1.5">
+        <button data-tab="random" class="nav-tab sfx-hover px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 border-[1.5px]">🎲 Quay Món</button>
+        <button data-tab="wheel" class="nav-tab sfx-hover px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 border-[1.5px]">🎡 Vòng Quay</button>
+        <button data-tab="explore" class="nav-tab sfx-hover px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 border-[1.5px]">📖 Thực Đơn (<span id="nav-explore-count" class="font-mono-num">351</span>)</button>
+      </nav>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-1.5 relative">
+        <button id="btn-theme" title="Đổi giao diện Sáng / Sài Gòn về đêm" class="btn-paper sfx-hover px-2.5 py-2 rounded-lg text-sm font-bold">🌙</button>
+        <button id="btn-geo-header" title="Vị trí của tôi" class="btn-paper sfx-hover px-2.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1">
+          <span>📍</span><span class="hidden sm:inline">Gần tôi</span>
+        </button>
+        <button id="btn-sound-toggle" title="Bật/tắt âm thanh nhanh" class="btn-paper sfx-hover px-2.5 py-2 rounded-lg text-sm font-bold">🔊</button>
+        <button id="btn-settings-open" title="Cài đặt Font & Âm thanh" class="btn-paper sfx-hover px-2.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1">
+          <span>⚙️</span><span class="hidden sm:inline">Chữ &amp; Âm</span>
+        </button>
+
+        <!-- Popover Cài đặt Font & Âm Thanh -->
+        <div id="settings-popover" class="settings-popover hidden menu-card-strong p-4 space-y-4">
+          <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border);">
+            <h3 class="font-display font-bold text-sm">Quầy Cài Đặt</h3>
+            <button id="btn-settings-close" class="text-xs font-bold px-2 py-0.5 rounded hover:opacity-70">✕</button>
+          </div>
+
+          <!-- Font Mood Switcher -->
+          <div class="space-y-2">
+            <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-muted);">Kiểu chữ (Font Mood)</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-font-mood="editorial" class="font-mood-btn py-2 px-1.5 rounded-lg text-[11px] font-bold border-[1.5px] transition text-center">
+                <div style="font-family: 'Lora', serif;" class="text-sm font-bold">Aa</div>
+                <div>Tạp chí</div>
+              </button>
+              <button data-font-mood="bistro" class="font-mood-btn py-2 px-1.5 rounded-lg text-[11px] font-bold border-[1.5px] transition text-center">
+                <div style="font-family: 'Playfair Display', serif;" class="text-sm font-bold">Aa</div>
+                <div>Bistro</div>
+              </button>
+              <button data-font-mood="hand" class="font-mood-btn py-2 px-1.5 rounded-lg text-[11px] font-bold border-[1.5px] transition text-center">
+                <div style="font-family: 'Mali', cursive;" class="text-sm font-bold">Aa</div>
+                <div>Viết tay</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-divider"></div>
+
+          <!-- SoundFX Controls -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-muted);">Âm thanh SFX</label>
+              <span id="pop-vol-label" class="font-mono-num text-xs font-bold">75%</span>
+            </div>
+            <input id="rng-master-vol" type="range" min="0" max="100" value="75" class="w-full" />
+
+            <!-- Sound Pack -->
+            <div class="space-y-1.5">
+              <label class="text-[11px] font-semibold" style="color: var(--ink-muted);">Bộ chất âm:</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-pack="kitchen" class="pack-btn py-1.5 px-1 rounded-lg text-[10px] font-bold border-[1.5px] transition">🔔 Quán ăn</button>
+                <button data-pack="wood" class="pack-btn py-1.5 px-1 rounded-lg text-[10px] font-bold border-[1.5px] transition">🥢 Gỗ &amp; Giấy</button>
+                <button data-pack="retro" class="pack-btn py-1.5 px-1 rounded-lg text-[10px] font-bold border-[1.5px] transition">👾 8-bit</button>
+              </div>
+            </div>
+
+            <!-- Hover SFX Toggle -->
+            <label class="flex items-center justify-between text-xs font-semibold cursor-pointer select-none">
+              <span>Âm lật giấy khi hover nhẹ</span>
+              <input id="chk-hover-sfx" type="checkbox" class="accent-[#C43C29] w-4 h-4" />
+            </label>
+
+            <!-- Ambience Toggle -->
+            <div class="space-y-1.5 pt-1">
+              <label class="flex items-center justify-between text-xs font-semibold cursor-pointer select-none">
+                <span>🌧️ Nền mưa đêm Sài Gòn</span>
+                <input id="chk-ambience" type="checkbox" class="accent-[#2D5D4B] w-4 h-4" />
+              </label>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px]" style="color: var(--ink-soft);">Nhỏ</span>
+                <input id="rng-amb-vol" type="range" min="0" max="100" value="35" class="flex-1" />
+                <span class="text-[10px]" style="color: var(--ink-soft);">Vừa</span>
+              </div>
+            </div>
+
+            <button id="btn-test-sfx" class="btn-chili w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+              🔔 Nghe thử chuông &amp; SFX
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+    <!-- SHARED FILTER BAR -->
+    <section id="shared-filters" class="menu-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="font-display text-sm sm:text-base font-bold">Lọc theo ý thích</span>
+          <span id="pool-badge" class="font-mono-num text-xs font-bold px-2.5 py-0.5 rounded-md border" style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--pandan);">351 món sẵn sàng</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-md border" style="background-color: var(--bg-subtle); border-color: var(--border);">
+            <input id="chk-no-repeat" type="checkbox" checked class="accent-[#C43C29]" />
+            Không quay lặp
+          </label>
+          <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-md border" style="background-color: var(--bg-subtle); border-color: var(--border);">
+            <input id="chk-fav-filter" type="checkbox" class="accent-[#C43C29]" />
+            Chỉ món ruột ❤️
+          </label>
+          <button id="btn-reset-filters" class="text-xs font-bold underline underline-offset-2 hover:opacity-75 px-1 transition" style="color: var(--chili);">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <select id="flt-cat" class="menu-input w-full px-3 py-2 text-xs sm:text-sm font-medium">
+          <option value="all">Tất cả danh mục (13)</option>
+        </select>
+        <select id="flt-district" class="menu-input w-full px-3 py-2 text-xs sm:text-sm font-medium">
+          <option value="all">Tất cả quận (TP.HCM)</option>
+        </select>
+        <select id="flt-price" class="menu-input w-full px-3 py-2 text-xs sm:text-sm font-medium">
+          <option value="all">Mọi mức giá</option>
+          <option value="budget">Bình dân (≤ 45.000đ)</option>
+          <option value="mid">Vừa túi (46k – 90k)</option>
+          <option value="high">Hào phóng (&gt; 90k)</option>
+        </select>
+        <select id="flt-radius" class="menu-input w-full px-3 py-2 text-xs sm:text-sm font-medium">
+          <option value="all">Mọi khoảng cách</option>
+          <option value="3">Gần tôi &lt; 3 km</option>
+          <option value="5">Gần tôi &lt; 5 km</option>
+          <option value="10">Gần tôi &lt; 10 km</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- TAB 1: RANDOMIZER -->
+    <section id="tab-random" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Column -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="menu-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-3">
+            <button id="btn-spin" class="btn-chili sfx-hover w-full sm:flex-1 font-display font-bold text-base sm:text-lg py-3 px-6 rounded-xl flex items-center justify-center gap-2">
+              <span>🎲</span> <span>Quay Món Hôm Nay!</span>
+            </button>
+            <button id="btn-quick-fav" class="btn-paper sfx-hover w-full sm:w-auto px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5">
+              <span>❤️</span> <span id="quick-fav-count" class="font-mono-num">0</span>
+            </button>
+          </div>
+
+          <div id="slot-mount-random"></div>
+
+          <!-- History Strip -->
+          <div class="menu-card p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-muted);">📜 Lịch sử vừa quay (10 món gần nhất)</h3>
+              <button id="btn-clear-history" class="text-[11px] font-bold hover:underline" style="color: var(--ink-soft);">Xóa</button>
+            </div>
+            <div id="history-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              <span class="text-xs italic" style="color: var(--ink-soft);">Chưa có lịch sử quay. Bấm nút quay món nhé!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Leaflet Map -->
+        <div class="lg:col-span-6 space-y-4">
+          <div id="map-panel-mount"></div>
+        </div>
+      </div>
+
+      <!-- Reviews Section -->
+      <div id="reviews-mount-random"></div>
+    </section>
+
+    <!-- TAB 2: LUCKY WHEEL -->
+    <section id="tab-wheel" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 menu-card-strong p-5 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <h2 class="font-display text-base sm:text-lg font-bold">Vòng Quay 12 Món</h2>
+            <button id="btn-shuffle-wheel" class="btn-paper sfx-hover text-xs font-bold px-3 py-1.5 rounded-lg">🔄 Đổi 12 món</button>
+          </div>
+          <div class="relative w-full max-w-[350px] aspect-square flex items-center justify-center my-2">
+            <!-- Pointer Flapper -->
+            <div id="wheel-pointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow">
+              <svg width="32" height="38" viewBox="0 0 32 38"><path d="M16 38L2 6C0.8 3.2 2.8 0 5.8 0H26.2C29.2 0 31.2 3.2 30 6L16 38Z" fill="#C43C29" stroke="#1F1A17" stroke-width="2.5"/></svg>
+            </div>
+            <canvas id="wheel-canvas" class="w-full h-full rounded-full border-[3px]" style="border-color: var(--border-strong); box-shadow: var(--shadow-tactile-lg);"></canvas>
+            <button id="btn-wheel-spin" class="absolute w-16 h-16 rounded-full border-[2.5px] font-display font-bold text-xs hover:scale-105 active:scale-95 transition z-10 flex items-center justify-center" style="background-color: var(--bg-card); color: var(--chili); border-color: var(--border-strong); box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+              QUAY
+            </button>
+          </div>
+          <p class="font-hand text-sm text-center mt-2" style="color: var(--ink-muted);">Kim gạt sẽ kêu *tạch-tạch* đúng theo từng múi ô!</p>
+          <button id="btn-wheel-spin-wide" class="btn-chili sfx-hover mt-3 w-full py-3 rounded-xl font-display font-bold text-sm">🎡 QUAY NGAY</button>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div id="slot-mount-wheel"></div>
+          <div class="menu-card p-3.5 flex items-center justify-between gap-2 text-xs font-medium">
+            <span>📍 Xem vị trí quán trên bản đồ lớn &amp; gửi đánh giá:</span>
+            <button id="btn-jump-to-random-map" class="font-bold underline underline-offset-2 shrink-0" style="color: var(--chili);">Mở bản đồ →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXPLORE 351 DISHES -->
+    <section id="tab-explore" class="hidden space-y-4">
+      <div class="menu-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-60">🔍</span>
+            <input id="exp-search" type="text" placeholder="Tìm tiếng Việt có hoặc không dấu (vd: pho bo, com tam, oc huong)..." class="menu-input w-full pl-10 pr-4 py-2.5 text-sm" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="exp-fav-only" class="btn-paper sfx-hover px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0">
+              <span>❤️</span> Yêu thích (<span id="exp-fav-count" class="font-mono-num">0</span>)
+            </button>
+            <select id="exp-sort" class="menu-input px-3 py-2.5 text-xs sm:text-sm font-semibold">
+              <option value="rating">⭐ Điểm cao nhất</option>
+              <option value="reviews">💬 Nhiều review</option>
+              <option value="price_asc">💸 Giá thấp → cao</option>
+              <option value="price_desc">💎 Giá cao → thấp</option>
+              <option value="distance">📍 Gần tôi nhất</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <select id="exp-cat" class="menu-input px-3 py-2 text-xs font-medium"></select>
+          <select id="exp-district" class="menu-input px-3 py-2 text-xs font-medium"></select>
+          <select id="exp-price" class="menu-input px-3 py-2 text-xs font-medium">
+            <option value="all">Mọi mức giá</option>
+            <option value="budget">≤ 45.000đ</option>
+            <option value="mid">46k – 90k</option>
+            <option value="high">&gt; 90k</option>
+          </select>
+          <select id="exp-min-star" class="menu-input px-3 py-2 text-xs font-medium">
+            <option value="0">Mọi số sao</option>
+            <option value="4.5">Từ 4.5★ trở lên</option>
+            <option value="4.2">Từ 4.2★ trở lên</option>
+            <option value="4.0">Từ 4.0★ trở lên</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between text-xs pt-1" style="color: var(--ink-muted);">
+          <span id="exp-result-count" class="font-mono-num">Đang hiển thị 0 / 351 món</span>
+          <button id="exp-reset" class="font-bold underline underline-offset-2" style="color: var(--chili);">Xóa bộ lọc</button>
+        </div>
+      </div>
+
+      <div id="explore-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+      <div class="flex justify-center pt-2">
+        <button id="btn-load-more" class="hidden btn-paper sfx-hover px-6 py-2.5 rounded-xl font-display font-bold text-sm">Xem thêm món ăn...</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 mt-10 mb-6 text-center">
+    <div class="menu-card p-4 text-[11px] sm:text-xs leading-relaxed" style="color: var(--ink-muted);">
+      <span class="font-hand text-base font-bold" style="color: var(--chili);">Ghi chú quán xưa:</span>
+      Tên quán, khoảng giá và tọa độ được biên soạn tham khảo cho <strong class="font-mono-num">351 món</strong> quanh TP.HCM — bấm <strong>"Chỉ đường"</strong> để mở Google Maps kiểm tra giờ mở cửa thực tế. Ảnh thật tải tự động từ Wikipedia Tiếng Việt &amp; Wikimedia Commons trên nền minh họa in ấn dự phòng.
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t-[1.5px] px-3 py-2 flex items-center justify-around" style="background-color: var(--bg-paper); border-color: var(--border-strong);">
+    <button data-tab="random" class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-bold flex flex-col items-center gap-0.5 transition border-[1.5px]">
+      <span class="text-base">🎲</span><span>Quay Món</span>
+    </button>
+    <button data-tab="wheel" class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-bold flex flex-col items-center gap-0.5 transition border-[1.5px]">
+      <span class="text-base">🎡</span><span>Vòng Quay</span>
+    </button>
+    <button data-tab="explore" class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-bold flex flex-col items-center gap-0.5 transition border-[1.5px]">
+      <span class="text-base">📖</span><span>Thực Đơn</span>
+    </button>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast-container"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =========================================================================
+       1. SOUND FX ENGINE (Web Audio API — 3 Sound Packs + Ambience + Full Map)
+    ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let ambGain = null;
+      let ambSource = null;
+      let ambRunning = false;
+      let lastHoverAt = 0;
+
+      const cfg = Object.assign({
+        enabled: true,
+        volume: 0.75,
+        pack: 'kitchen', // 'kitchen' | 'wood' | 'retro'
+        hoverOn: false,
+        ambienceOn: false,
+        ambienceVol: 0.35
+      }, (() => {
+        try { return JSON.parse(localStorage.getItem('aghn_sfx_cfg_v2') || '{}'); } catch { return {}; }
+      })());
+
+      function saveCfg() {
+        try { localStorage.setItem('aghn_sfx_cfg_v2', JSON.stringify(cfg)); } catch {}
+      }
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = cfg.enabled ? cfg.volume : 0;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(updateStatusDot).catch(() => {});
+        } else {
+          updateStatusDot();
+        }
+        return ctx;
+      }
+
+      function updateStatusDot() {
+        const dot = document.getElementById('audio-dot');
+        const lbl = document.getElementById('audio-status-label');
+        if (!dot) return;
+        const ready = ctx && ctx.state === 'running';
+        dot.className = `inline-block w-2 h-2 rounded-full ${ready ? 'bg-emerald-600' : 'bg-amber-500'}`;
+        if (lbl) lbl.textContent = ready ? (cfg.enabled ? '• Âm thanh sẵn sàng' : '• Đang tắt tiếng') : '• Chạm để sẵn sàng âm thanh';
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.2, delay = 0, freqEnd = null) {
+        if (!cfg.enabled) return;
+        const c = ensureCtx(); if (!c) return;
+        const t = c.currentTime + delay;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t);
+        if (freqEnd !== null) o.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(masterGain);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+
+      function noiseBurst(dur, filterFreq, Q, vol = 0.15, delay = 0, freqEnd = null) {
+        if (!cfg.enabled) return;
+        const c = ensureCtx(); if (!c) return;
+        const t = c.currentTime + delay;
+        const bufSize = Math.max(1, Math.floor(c.sampleRate * dur));
+        const buf = c.createBuffer(1, bufSize, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const flt = c.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.setValueAtTime(filterFreq, t);
+        if (freqEnd !== null) flt.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), t + dur);
+        flt.Q.value = Q;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt); flt.connect(g); g.connect(masterGain);
+        src.start(t); src.stop(t + dur + 0.02);
+      }
+
+      // Ambience: Saigon night rain & soft cafe noise
+      function startAmbience() {
+        const c = ensureCtx(); if (!c || ambRunning) return;
+        const bufLen = c.sampleRate * 3;
+        const buf = c.createBuffer(1, bufLen, c.sampleRate);
+        const out = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const white = Math.random() * 2 - 1;
+          out[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = out[i];
+          out[i] *= 2.4;
+        }
+        ambSource = c.createBufferSource();
+        ambSource.buffer = buf;
+        ambSource.loop = true;
+        const flt = c.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.value = 680;
+        ambGain = c.createGain();
+        ambGain.gain.value = cfg.enabled && cfg.ambienceOn ? cfg.ambienceVol * 0.22 : 0;
+        ambSource.connect(flt); flt.connect(ambGain); ambGain.connect(c.destination);
+        ambSource.start();
+        ambRunning = true;
+      }
+
+      function syncAmbience() {
+        if (cfg.ambienceOn && cfg.enabled) {
+          startAmbience();
+          if (ambGain && ctx) ambGain.gain.setTargetAtTime(cfg.ambienceVol * 0.22, ctx.currentTime, 0.2);
+        } else if (ambGain && ctx) {
+          ambGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+        }
+      }
+
+      function jitter(base, amt = 0.06) {
+        return base * (1 + (Math.random() * 2 - 1) * amt);
+      }
+
+      return {
+        cfg,
+        unlock() { ensureCtx(); if (cfg.ambienceOn) syncAmbience(); },
+        setEnabled(val) {
+          cfg.enabled = !!val;
+          if (masterGain && ctx) masterGain.gain.setTargetAtTime(cfg.enabled ? cfg.volume : 0, ctx.currentTime, 0.02);
+          syncAmbience(); updateStatusDot(); saveCfg();
+        },
+        setVolume(val) {
+          cfg.volume = Math.max(0, Math.min(1, val));
+          if (masterGain && ctx && cfg.enabled) masterGain.gain.setTargetAtTime(cfg.volume, ctx.currentTime, 0.02);
+          saveCfg();
+        },
+        setPack(pack) { cfg.pack = pack; saveCfg(); this.click(); },
+        setHoverOn(val) { cfg.hoverOn = !!val; saveCfg(); },
+        setAmbience(on, vol = cfg.ambienceVol) {
+          cfg.ambienceOn = !!on;
+          cfg.ambienceVol = Math.max(0, Math.min(1, vol));
+          syncAmbience(); saveCfg();
+        },
+        // 1. Click / Tab / Filter
+        click() {
+          if (cfg.pack === 'retro') tone(jitter(540), 0.055, 'square', 0.07, 0, 320);
+          else if (cfg.pack === 'wood') { tone(jitter(420), 0.045, 'triangle', 0.14, 0, 210); noiseBurst(0.03, 1800, 3, 0.06); }
+          else { tone(jitter(620), 0.05, 'sine', 0.12, 0, 380); }
+        },
+        // 2. Hover nhẹ
+        hover() {
+          if (!cfg.hoverOn || !cfg.enabled) return;
+          const now = performance.now();
+          if (now - lastHoverAt < 95) return;
+          lastHoverAt = now;
+          if (cfg.pack === 'wood') noiseBurst(0.025, 2400, 2, 0.028);
+          else if (cfg.pack === 'retro') tone(jitter(820), 0.025, 'square', 0.02);
+          else tone(jitter(980), 0.022, 'sine', 0.022);
+        },
+        // 3. Slot machine tick
+        slotTick(step = 0, total = 10) {
+          const p = 1 + (step / Math.max(1, total)) * 0.45;
+          if (cfg.pack === 'retro') tone(260 * p, 0.04, 'square', 0.06);
+          else if (cfg.pack === 'wood') tone(330 * p, 0.04, 'triangle', 0.15, 0, 190 * p);
+          else tone(460 * p, 0.045, 'triangle', 0.11, 0, 320 * p);
+        },
+        // 4. Wheel peg-flapper click
+        peg(speedRatio = 0.5) {
+          const vol = 0.08 + Math.min(1, speedRatio) * 0.09;
+          if (cfg.pack === 'retro') tone(jitter(420 + speedRatio * 180), 0.03, 'square', vol * 0.55);
+          else if (cfg.pack === 'wood') { tone(jitter(520), 0.032, 'triangle', vol * 1.1, 0, 220); noiseBurst(0.022, 2200, 4, vol * 0.5); }
+          else { tone(jitter(740), 0.028, 'triangle', vol, 0, 310); }
+        },
+        // 5. Win / Service Bell "Ting!" + Fanfare + Confetti crackle
+        win() {
+          if (cfg.pack === 'retro') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.13, 'square', 0.075, i * 0.08));
+          } else {
+            // Kitchen service bell harmonic shimmer
+            tone(1318.5, 0.55, 'sine', 0.18, 0);
+            tone(2637.0, 0.35, 'sine', 0.09, 0);
+            tone(3955.5, 0.22, 'triangle', 0.04, 0);
+            // Warm celebratory arpeggio
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, 'triangle', 0.11, 0.08 + i * 0.09));
+          }
+          // Confetti crackle
+          for (let i = 0; i < 6; i++) noiseBurst(0.035, 3200 + i * 400, 1.5, 0.04, 0.05 + i * 0.045);
+        },
+        // 6. Favorite / Unfavorite
+        fav(on = true) {
+          if (on) { tone(520, 0.09, 'sine', 0.13, 0, 880); tone(780, 0.14, 'sine', 0.1, 0.06, 1170); }
+          else { tone(620, 0.1, 'sine', 0.1, 0, 320); }
+        },
+        // 7. Pentatonic Star Rating (1..5)
+        star(n = 1) {
+          const scale = [523.25, 587.33, 659.25, 783.99, 880.0]; // C5 D5 E5 G5 A5
+          const f = scale[Math.max(0, Math.min(4, n - 1))];
+          tone(f, 0.18, cfg.pack === 'retro' ? 'square' : 'sine', cfg.pack === 'retro' ? 0.06 : 0.14);
+        },
+        // 8. Stamp Thud "Cộp!" + Ting (Submit Review)
+        stamp() {
+          tone(135, 0.12, 'triangle', 0.25, 0, 52);
+          noiseBurst(0.06, 520, 1.4, 0.16, 0);
+          tone(1046.5, 0.28, 'sine', 0.11, 0.09);
+        },
+        // 9. Map Whoosh + Sonar Ping
+        mapFly() {
+          noiseBurst(0.32, 360, 1.8, 0.08, 0, 1400);
+          tone(880, 0.35, 'sine', 0.07, 0.32);
+          tone(1320, 0.25, 'sine', 0.04, 0.42);
+        },
+        // 10. Copy / Reset chime
+        chime() {
+          tone(659.25, 0.12, 'sine', 0.1, 0);
+          tone(987.77, 0.22, 'sine', 0.09, 0.08);
+        }
+      };
+    })();
+
+    /* =========================================================================
+       2. CONFETTI BURST (lightweight canvas)
+    ========================================================================= */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#C43C29', '#D98F1E', '#2D5D4B', '#E07A5F', '#F4D35E', '#FFFDF8'];
+      const parts = Array.from({ length: 58 }, () => ({
+        x: canvas.width * (0.3 + Math.random() * 0.4),
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 10 - 3,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        life: 1
+      }));
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vr; p.life -= 0.015;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        }
+        if (alive) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* =========================================================================
+       3. CATEGORIES & DISTRICTS (TP.HCM)
+    ========================================================================= */
+    const CATEGORIES = {
+      com:        { id:'com',        name:'Cơm & Xôi',            icon:'🍚', c1:'#F6E4CE', c2:'#E7C49C', accent:'#B46914', wiki:'Cơm tấm', en:'Vietnamese rice dish' },
+      bunpho:     { id:'bunpho',     name:'Phở & Bún nước',       icon:'🍜', c1:'#F5DFD7', c2:'#E5B4A3', accent:'#C43C29', wiki:'Phở', en:'Vietnamese noodle soup' },
+      banhmi:     { id:'banhmi',     name:'Bánh mì & Bánh mặn',   icon:'🥖', c1:'#F7EBD0', c2:'#E5CE9A', accent:'#9E6310', wiki:'Bánh mì', en:'Banh mi sandwich' },
+      anvat:      { id:'anvat',      name:'Ăn vặt đường phố',     icon:'🍢', c1:'#F4E1E4', c2:'#E2BAC0', accent:'#A83A4E', wiki:'Bánh tráng trộn', en:'Vietnamese street food' },
+      launuong:   { id:'launuong',   name:'Lẩu & Nướng',          icon:'🍲', c1:'#F5DDD5', c2:'#E2AE9D', accent:'#B3321E', wiki:'Lẩu', en:'hotpot grilled meat' },
+      haisan:     { id:'haisan',     name:'Ốc & Hải sản',         icon:'🦐', c1:'#DCECEB', c2:'#B3D5D2', accent:'#24635C', wiki:'Ốc len xào dừa', en:'Vietnamese seafood snail' },
+      nhat:       { id:'nhat',       name:'Món Nhật Bản',         icon:'🍣', c1:'#F4E2E2', c2:'#DFBCBC', accent:'#B23A48', wiki:'Sushi', en:'Japanese food' },
+      han:        { id:'han',        name:'Món Hàn Quốc',         icon:'🍱', c1:'#F6E3D2', c2:'#E6BF9E', accent:'#C2591A', wiki:'Bibimbap', en:'Korean food' },
+      hoa:        { id:'hoa',        name:'Món Hoa & Dimsum',     icon:'🥟', c1:'#F7EAD0', c2:'#E7CE98', accent:'#A86812', wiki:'Dim sum', en:'Dim sum Chinese food' },
+      au:         { id:'au',         name:'Món Á - Âu Sài Gòn',   icon:'🍕', c1:'#E3E6F0', c2:'#C1C7DA', accent:'#3F4E75', wiki:'Pizza', en:'Italian western food' },
+      chay:       { id:'chay',       name:'Chay & Thanh đạm',     icon:'🥗', c1:'#DFECE3', c2:'#B8D5C1', accent:'#2D5D4B', wiki:'Ẩm thực chay', en:'Vietnamese vegetarian food' },
+      douong:     { id:'douong',     name:'Cà phê & Đồ uống',     icon:'🧋', c1:'#ECE4DB', c2:'#D5C6B5', accent:'#6B4A33', wiki:'Cà phê sữa đá', en:'bubble tea iced coffee' },
+      trangmieng: { id:'trangmieng', name:'Chè & Tráng miệng',    icon:'🍨', c1:'#F4E3EC', c2:'#E1BFD0', accent:'#9E3E6C', wiki:'Chè', en:'Vietnamese sweet dessert' }
+    };
+
+    const DISTRICTS = [
+      { name:'Quận 1',      lat:10.7756, lng:106.7004, streets:['Nguyễn Trãi','Pasteur','Nguyễn Thị Minh Khai','Lê Thánh Tôn','Cô Giang','Hai Bà Trưng'] },
+      { name:'Quận 3',      lat:10.7844, lng:106.6844, streets:['Võ Văn Tần','Lê Văn Sỹ','Cách Mạng Tháng 8','Nguyễn Đình Chiểu','Nam Kỳ Khởi Nghĩa'] },
+      { name:'Quận 4',      lat:10.7578, lng:106.7013, streets:['Vĩnh Khánh','Tôn Đản','Xóm Chiếu','Hoàng Diệu','Nguyễn Tất Thành'] },
+      { name:'Quận 5',      lat:10.7540, lng:106.6634, streets:['Nguyễn Tri Phương','Trần Hưng Đạo','An Dương Vương','Hồng Bàng','Châu Văn Liêm'] },
+      { name:'Quận 6',      lat:10.7481, lng:106.6352, streets:['Hậu Giang','Bình Phú','Kinh Dương Vương','Phạm Văn Chí','Lê Quang Sung'] },
+      { name:'Quận 7',      lat:10.7340, lng:106.7218, streets:['Nguyễn Thị Thập','Tôn Dật Tiên','Nguyễn Văn Linh','Lê Văn Lương','Lâm Văn Bền'] },
+      { name:'Quận 8',      lat:10.7241, lng:106.6286, streets:['Phạm Hùng','Tạ Quang Bửu','Dương Bá Trạc','Âu Dương Lân','Bùi Minh Trực'] },
+      { name:'Quận 10',     lat:10.7726, lng:106.6679, streets:['Sư Vạn Hạnh','Nguyễn Tri Phương','Thành Thái','Ba Tháng Hai','Tô Hiến Thành'] },
+      { name:'Quận 11',     lat:10.7629, lng:106.6501, streets:['Hà Tôn Quyền','Lạc Long Quân','Hòa Bình','Minh Phụng','Ba Tháng Hai'] },
+      { name:'Quận 12',     lat:10.8671, lng:106.6413, streets:['Nguyễn Ảnh Thủ','Lê Văn Khương','Tô Ký','Phan Văn Hớn','Hà Huy Giáp'] },
+      { name:'Bình Thạnh',  lat:10.8106, lng:106.7091, streets:['Xô Viết Nghệ Tĩnh','Nguyễn Gia Trí','Bạch Đằng','Phan Văn Trị','Lê Quang Định'] },
+      { name:'Phú Nhuận',   lat:10.7992, lng:106.6803, streets:['Phan Xích Long','Phan Đăng Lưu','Huỳnh Văn Bánh','Lê Văn Sỹ','Nguyễn Kiệm'] },
+      { name:'Tân Bình',    lat:10.8015, lng:106.6526, streets:['Cộng Hòa','Hoàng Văn Thụ','Trường Chinh','Lê Văn Sỹ','Bàu Cát'] },
+      { name:'Tân Phú',     lat:10.7905, lng:106.6280, streets:['Lê Trọng Tấn','Tân Kỳ Tân Quý','Lũy Bán Bích','Tân Sơn Nhì','Âu Cơ'] },
+      { name:'Gò Vấp',      lat:10.8387, lng:106.6653, streets:['Phan Văn Trị','Quang Trung','Nguyễn Oanh','Phạm Văn Chiêu','Lê Đức Thọ'] },
+      { name:'Bình Tân',    lat:10.7652, lng:106.6039, streets:['Tên Lửa','Tỉnh Lộ 10','Hương Lộ 2','Lê Văn Quới','Kinh Dương Vương'] },
+      { name:'TP. Thủ Đức', lat:10.8494, lng:106.7537, streets:['Võ Văn Ngân','Đặng Văn Bi','Kha Vạn Cân','Phạm Văn Đồng','Nguyễn Duy Trinh'] }
+    ];
+
+    /* =========================================================================
+       4. FULL DATABASE: EXACTLY 351 UNIQUE VIETNAMESE DISHES
+    ========================================================================= */
+    const RAW_DISHES = [
+      // 1. com — 35 món
+      ['Cơm tấm sườn bì chả','com',45,'STCK','Sườn nướng than hoa, bì giòn, chả trứng béo ngậy chan mỡ hành','Đậm vị Sài Gòn',4.7],
+      ['Cơm tấm sườn nướng mật ong','com',50,'STC','Sườn cốt lết ướp mật ong nướng xém cạnh thơm lừng','Ưa chuộng',4.6],
+      ['Cơm gà xối mỡ','com',48,'TC','Đùi gà chiên giòn rụm da vàng óng ăn kèm cơm đỏ','Giòn rụm',4.6],
+      ['Cơm gà Hải Nam','com',52,'TC','Cơm nấu nước luộc gà béo thơm, gà ta luộc da vàng','Thanh ngọt',4.5],
+      ['Cơm chiên Dương Châu','com',45,'TCK','Cơm rang hạt tơi với lạp xưởng, tôm, đậu Hà Lan','Quen thuộc',4.4],
+      ['Cơm chiên hải sản','com',58,'TCK','Mực tôm tươi xào lửa lớn thấm vị tiêu tỏi','Đầy đặn',4.5],
+      ['Cơm chiên cá mặn','com',55,'TC','Cơm rang giòn dậy mùi cá mặn và thịt gà xé','Đậm đà',4.4],
+      ['Cơm chiên tỏi trứng','com',35,'STCK','Hạt cơm thơm nức tỏi phi, đơn giản mà bắt cơm','Giá sinh viên',4.3],
+      ['Cơm bò lúc lắc','com',65,'TC','Bò mềm xào ớt chuông hành tây sốt tiêu đen đậm vị','Hấp dẫn',4.6],
+      ['Cơm sườn non rim mặn','com',45,'T','Sườn non mềm rục rim nước mắm đường kẹo sánh','Cơm nhà',4.5],
+      ['Cơm thịt kho trứng hột vịt','com',42,'TC','Thịt ba rọi mềm tan cùng trứng vịt thấm nước dừa','Chuẩn vị mẹ nấu',4.6],
+      ['Cơm cá kho tộ','com',48,'TC','Cá lóc kho tộ tiêu xanh cay nhẹ ăn kèm dưa leo','Đưa cơm',4.7],
+      ['Cơm ba rọi chiên sả ớt','com',45,'TC','Ba rọi giòn bì phủ sả ớt băm thơm cay kích thích','Cay thơm',4.5],
+      ['Cơm đùi gà roti','com',50,'TC','Đùi gà om nước dừa đậm màu hổ phách béo ngậy','Thơm béo',4.5],
+      ['Cơm gà nướng tiêu xanh','com',52,'TC','Gà nướng than sốt tiêu xanh cay tê dịu nhẹ','Đặc sắc',4.4],
+      ['Cơm niêu Singapore','com',72,'TC','Cơm cháy giòn đáy niêu rưới sốt nấm bò đậm đà','Nóng hổi',4.7],
+      ['Cơm cá lóc kho tiêu','com',50,'TC','Khúc cá lóc săn chắc kho tiêu sọ thơm nồng','Miền Tây',4.5],
+      ['Cơm xá xíu Quảng Đông','com',58,'TC','Xá xíu mật ong mềm ngọt kèm cải thìa luộc','Đậm vị Hoa',4.6],
+      ['Cơm vịt quay Bắc Kinh','com',75,'TC','Da vịt giòn bóng, thịt thơm chan nước sốt tương ngọt','Sang vị',4.6],
+      ['Cơm sườn cốt lết','com',42,'STC','Miếng sườn lớn ướp sả nướng than kèm đồ chua','Phổ thông',4.5],
+      ['Cơm mực xào chua ngọt','com',58,'TC','Mực tươi giòn sần sật sốt cà dứa hài hòa','Tươi ngon',4.4],
+      ['Cơm tôm rim nước dừa','com',60,'TC','Tôm đất rim nước dừa kẹo óng ả ăn rất bắt cơm','Ngọt bùi',4.5],
+      ['Cơm cá thu sốt cà','com',48,'TC','Cá thu chiên sơ sốt cà chua hành lá thơm dịu','Bổ dưỡng',4.4],
+      ['Cơm trứng cuộn sốt cà','com',38,'ST','Trứng cuộn mềm xốp kiểu Nhật chan sốt cà chua','Nhẹ nhàng',4.3],
+      ['Cơm cà ri gà','com',52,'TC','Cà ri gà nước cốt dừa béo bùi ăn kèm khoai lang','Ấm bụng',4.5],
+      ['Cơm bò sốt tiêu đen','com',62,'TC','Thịt bò xào mềm phủ sốt tiêu đen nồng nàn','Đậm vị',4.6],
+      ['Cơm hến','com',40,'ST','Đặc sản Huế cay nồng với hến xào, tóp mỡ, đậu phộng','Đặc sản Huế',4.6],
+      ['Cơm cháy kho quẹt','com',48,'CO','Cơm cháy vàng giòn chấm kho quẹt tôm khô tóp mỡ','Ăn là ghiền',4.7],
+      ['Cơm nắm onigiri thập cẩm','com',32,'SO','Cơm nắm rong biển nhân cá ngừ mayo và cá hồi','Tiện lợi',4.4],
+      ['Cơm trộn cá ngừ','com',45,'T','Cá ngừ béo ngậy trộn rong biển, trứng và rau củ','Nhanh gọn',4.4],
+      ['Cơm sườn chả trứng muối','com',55,'TC','Biến tấu chả trứng muối mặn béo ăn cùng sườn nướng','Độc đáo',4.6],
+      ['Cơm đậu hũ nhồi thịt','com',40,'TC','Đậu hũ mềm nhân thịt bằm nấm mèo sốt cà','Thanh đạm',4.4],
+      ['Cơm cá diêu hồng chiên xù','com',55,'TC','Cá chiên xù giòn rụm chấm mắm gừng tỏi ớt','Giòn ngon',4.5],
+      ['Cơm thịt luộc cà pháo mắm tôm','com',45,'TC','Ba rọi luộc vừa chín ăn kèm cà pháo giòn tan','Chuẩn Bắc',4.5],
+      ['Cơm bò né chảo gang','com',68,'STC','Bò bít tết nóng xèo xèo trên chảo cùng trứng ốp','Sôi động',4.6],
+      // 2. bunpho — 40 món
+      ['Phở bò tái nạm','bunpho',55,'STCK','Nước dùng ninh xương 12 tiếng thơm thảo quả, thịt tái mềm','Quốc hồn quốc túy',4.8],
+      ['Phở bò viên','bunpho',50,'STCK','Bò viên gân dai sần sật kèm hành lá và tương đen','Nóng hổi',4.5],
+      ['Phở đặc biệt thố đá','bunpho',78,'TCK','Nước phở sôi sục trong thố đá giữ nóng tới giọt cuối','Trải nghiệm hay',4.7],
+      ['Phở gà ta lá chanh','bunpho',50,'STC','Thịt gà ta dai ngọt, nước trong thanh rắc lá chanh','Thanh nhẹ',4.6],
+      ['Phở xào giòn','bunpho',58,'TC','Bánh phở chiên giòn rưới sốt bò cải thìa sánh mịn','Giòn béo',4.5],
+      ['Phở trộn chua ngọt','bunpho',52,'TO','Bánh phở mềm trộn gà xé, đậu phộng và nước sốt đậm','Mới lạ',4.5],
+      ['Phở cuốn Ngũ Xã','bunpho',50,'TO','Bánh phở cuộn bò xào rau thơm chấm nước mắm tỏi','Nhẹ bụng',4.6],
+      ['Bún bò Huế giò heo','bunpho',55,'STC','Nước lèo sả ruốc cay thơm với khoanh giò heo béo','Cay nồng',4.8],
+      ['Bún bò tái chả cua','bunpho',52,'STCK','Chả cua dai ngọt cùng thịt bò tái chần vừa chín','Đậm đà',4.7],
+      ['Bún riêu cua ốc','bunpho',45,'STO','Riêu cua đồng béo thơm, ốc giòn, cà chua thanh mát','Dân dã',4.7],
+      ['Bún thịt nướng chả giò','bunpho',45,'STO','Thịt nướng sả thơm, chả giò giòn chan mắm chua ngọt','Bán chạy',4.8],
+      ['Bún đậu mắm tôm thập cẩm','bunpho',65,'TC','Đậu rán giòn, chả cốm, dồi sụn chấm mắm tôm sủi bọt','Cực cuốn',4.8],
+      ['Bún chả Hà Nội','bunpho',55,'TC','Chả viên và ba chỉ nướng than trong bát nước mắm ấm','Chuẩn Bắc',4.7],
+      ['Bún mắm miền Tây','bunpho',60,'TC','Hương mắm cá linh đậm đà cùng tôm, mực, heo quay','Đặc sản',4.7],
+      ['Bún cá Nha Trang','bunpho',48,'ST','Chả cá dai thơm, nước dùng ngọt thanh vị cá biển','Thanh ngọt',4.6],
+      ['Bún cá rô đồng','bunpho',45,'ST','Cá rô chiên giòn gỡ xương, rau cải xanh ngọt dịu','Dễ ăn',4.5],
+      ['Bún ốc chuối đậu','bunpho',52,'TC','Ốc giòn kết hợp chuối xanh đậu rán bung nghệ thơm','Độc đáo',4.4],
+      ['Bún thang Hà Nội','bunpho',55,'ST','Tinh tế với trứng thái chỉ, giò lụa, gà xé, nấm hương','Tinh tế',4.6],
+      ['Bún mọc sườn','bunpho',45,'ST','Mọc nấm mèo giòn ngọt kèm sườn non hầm mềm','Sáng nhẹ',4.5],
+      ['Bún sứa','bunpho',50,'ST','Sứa biển giòn sần sật trong nước lèo cá cà chua','Mát lành',4.5],
+      ['Hủ tiếu Nam Vang','bunpho',52,'STCK','Đầy đủ tôm, thịt bằm, gan, trứng cút kèm tóp mỡ','Huyền thoại SG',4.8],
+      ['Hủ tiếu Sa Đéc','bunpho',45,'ST','Sợi hủ tiếu dai mềm đặc trưng, nước dùng thanh ngọt','Miền Tây',4.6],
+      ['Hủ tiếu Mỹ Tho','bunpho',48,'STC','Nước xương hầm trong veo, sợi hủ tiếu dai ngon','Truyền thống',4.5],
+      ['Hủ tiếu gõ sa tế','bunpho',32,'CK','Món đêm Sài Gòn quen thuộc với nước lèo cay ấm','Giá sinh viên',4.5],
+      ['Hủ tiếu bò kho','bunpho',52,'STC','Bò kho hầm mềm thấm vị quế hồi, cà rốt ngọt bùi','Đậm vị',4.6],
+      ['Hủ tiếu cá','bunpho',50,'ST','Cá lóc tươi phi lê ngọt thịt, chấm tương gừng','Thanh đạm',4.5],
+      ['Hủ tiếu xào hải sản','bunpho',58,'TCK','Hủ tiếu xào lửa lớn thấm dầu hào cùng tôm mực','Đậm đà',4.5],
+      ['Hủ tiếu mực','bunpho',55,'STC','Mực tươi nguyên con giòn ngọt trong nước dùng nóng','Tươi ngon',4.6],
+      ['Mì Quảng gà tôm thịt','bunpho',50,'STC','Nước dùng ít đậm vị nghệ, bánh tráng nướng giòn tan','Xứ Quảng',4.7],
+      ['Mì Quảng ếch','bunpho',55,'TC','Ếch om sả nghệ thấm đẫm ăn kèm rau sống tươi','Đặc sắc',4.6],
+      ['Cao lầu Hội An','bunpho',52,'TC','Sợi mì dai màu nâu vàng, thịt xá xíu và da heo chiên','Đặc sản',4.6],
+      ['Mì vịt tiềm','bunpho',72,'TCK','Đùi vịt hầm thuốc bắc mềm rục thơm lừng ấm bụng','Bổ dưỡng',4.7],
+      ['Mì hoành thánh xá xíu','bunpho',48,'STCK','Sợi mì trứng dai, viên hoành thánh tôm thịt ngọt nước','Kiểu Hoa',4.6],
+      ['Mì xào giòn thập cẩm','bunpho',58,'TCK','Mì chiên phồng giòn rưới sốt rau củ hải sản sánh đặc','Giòn tan',4.5],
+      ['Mì gói xào bò rau muống','bunpho',40,'CKO','Món ăn đêm quốc dân, bò mềm rau muống xanh giòn','Ăn đêm',4.6],
+      ['Mì tương đen Jajangmyeon','bunpho',62,'TC','Sợi mì dai phủ sốt tương đen thịt bằm béo bùi','Kiểu Hàn',4.5],
+      ['Mì cay hải sản cấp độ','bunpho',58,'TCK','Thử thách vị giác cay nồng cùng tôm mực xúc xích','Cay bùng nổ',4.6],
+      ['Mì tôm chua cay hến','bunpho',38,'CKO','Vị chua cay thanh nhẹ cùng hến xào sả ớt thơm','Dễ ghiền',4.4],
+      ['Bánh canh cua','bunpho',62,'TCK','Nước sền sệt vàng ươm đầy thịt cua, chả cua, giò heo','Đậm đặc',4.8],
+      ['Bánh canh giò heo','bunpho',45,'ST','Sợi bánh canh bột lọc dai mềm, khoanh giò hầm béo','No lâu',4.5],
+      // 3. banhmi — 28 món
+      ['Bánh mì thịt nướng sả','banhmi',28,'SO','Ổ bánh mì giòn rụm kẹp thịt nướng than thơm lừng','Nhanh gọn',4.8],
+      ['Bánh mì chảo ốp la pate','banhmi',45,'ST','Chảo nóng gồm pate béo, ốp la lòng đào, xíu mại','Bữa sáng đỉnh',4.7],
+      ['Bánh mì xíu mại chén','banhmi',35,'SO','Xíu mại mềm béo ngập nước dùng hành ngò Đà Lạt','Ấm nóng',4.7],
+      ['Bánh mì heo quay giòn bì','banhmi',32,'SO','Da heo nổ giòn rụm kèm nước sốt xì dầu đậm đà','Giòn tan',4.6],
+      ['Bánh mì phá lấu','banhmi',35,'OK','Phá lấu bò béo ngậy thấm ngũ vị chấm bánh mì nóng','Sài Gòn xưa',4.6],
+      ['Bánh mì gà xé','banhmi',28,'SO','Gà xé bơ tỏi béo thơm kèm đồ chua rau răm','Nhẹ bụng',4.5],
+      ['Bánh mì bì chả','banhmi',26,'S','Bì thính thơm lừng cùng chả lụa dai ngon chan mắm','Truyền thống',4.5],
+      ['Bánh mì cá mòi','banhmi',30,'SO','Cá mòi sốt cà chua nóng hổi béo thơm vị hành tây','Quen thuộc',4.4],
+      ['Bánh mì bò kho','banhmi',48,'ST','Bánh mì giòn chấm bò kho sánh mịn gân mềm','No bụng',4.6],
+      ['Bánh mì ốp la xúc xích','banhmi',25,'S','Hai trứng ốp la lòng đào ăn kèm xúc xích nóng','Giá rẻ',4.4],
+      ['Bánh mì chả cá nóng','banhmi',25,'SO','Chả cá chiên tại chỗ dai ngọt kèm rau răm ớt xanh','Đường phố',4.7],
+      ['Bánh mì chảo bò né','banhmi',55,'ST','Bò né xèo xèo trên chảo gang cùng phô mai béo','Thịnh soạn',4.6],
+      ['Xôi mặn thập cẩm','banhmi',30,'SO','Xôi nếp dẻo đầy lạp xưởng, chà bông, pate, trứng cút','No tới trưa',4.7],
+      ['Xôi gà xé nấm','banhmi',35,'ST','Xôi nóng dẻo phủ gà xé mềm và nấm đông cô kho','Thơm ngon',4.6],
+      ['Xôi xéo Hà Nội','banhmi',28,'S','Xôi vàng nghệ phủ đậu xanh tán mịn và hành phi','Chuẩn Bắc',4.7],
+      ['Xôi gấc đỗ xanh','banhmi',22,'S','Xôi đỏ au ngọt nhẹ vị gấc hòa quyện đậu xanh bùi','Bắt mắt',4.5],
+      ['Xôi lá cẩm','banhmi',25,'SO','Sắc tím tự nhiên, dẻo thơm ăn kèm dừa nạo mè rang','Miền Tây',4.5],
+      ['Xôi sầu riêng','banhmi',35,'O','Xôi dẻo thơm nức múi sầu riêng béo ngậy nước cốt dừa','Gây nghiện',4.6],
+      ['Xôi khúc nóng','banhmi',25,'SO','Vỏ nếp mềm thơm lá khúc, nhân đậu xanh thịt tiêu','Ấm lòng',4.6],
+      ['Bánh cuốn thịt bằm chả lụa','banhmi',38,'ST','Bánh tráng mỏng mướt nhân nấm mèo kèm chả quế','Thanh nhẹ',4.7],
+      ['Bánh ướt lòng gà','banhmi',42,'SO','Bánh ướt mềm trộn lòng gà, gà xé mắm chua ngọt','Đà Lạt style',4.7],
+      ['Bánh bèo chén Huế','banhmi',38,'O','Chén bánh bèo mềm rắc tôm cháy, tóp mỡ giòn tan','Tinh tế',4.6],
+      ['Bánh nậm lọc','banhmi',35,'O','Bánh gói lá chuối thơm dịu nhân tôm thịt rim đậm','Miền Trung',4.5],
+      ['Bánh bột lọc trần','banhmi',35,'O','Vỏ trong dai sần sật lộ nhân tôm rim đỏ au','Cuốn miệng',4.6],
+      ['Bánh hỏi heo quay','banhmi',45,'SO','Bánh hỏi mỡ hành ăn kèm heo quay giòn bì cuốn rau','Đậm đà',4.6],
+      ['Bánh bao kim sa','banhmi',28,'SO','Vỏ bánh xốp mềm vỡ òa nhân trứng muối tan chảy','Béo ngậy',4.7],
+      ['Bánh bao thịt xá xíu trứng cút','banhmi',25,'SO','Bánh bao nóng hổi nhân đầy đặn thơm mùi tiêu','Tiện lợi',4.5],
+      ['Súp cua óc heo trứng bắc thảo','banhmi',42,'SO','Súp sánh mịn ngọt thịt cua, béo bùi trứng bắc thảo','Bổ dưỡng',4.7],
+      // 4. anvat — 35 món
+      ['Bánh tráng trộn bò khô','anvat',25,'O','Đặc sản học đường chua cay mặn ngọt đủ vị','Quốc dân',4.8],
+      ['Bánh tráng nướng Đà Lạt','anvat',25,'O','Pizza Việt Nam giòn rụm thơm hành, bơ, trứng cút','Giòn thơm',4.7],
+      ['Bánh tráng cuốn bơ','anvat',25,'O','Cuốn mềm béo ngậy sốt bơ trứng gà vàng ươm','Béo bùi',4.7],
+      ['Bánh tráng cuộn me','anvat',22,'O','Chua ngọt đậm vị sốt me, béo đậu phộng rang','Dễ ghiền',4.6],
+      ['Bánh tráng chấm muối nhuyễn','anvat',20,'O','Bánh tráng phơi sương dẻo chấm muối tôm tắc cay','Gây nghiện',4.5],
+      ['Gỏi cuốn tôm thịt','anvat',30,'TO','Tươi mát với tôm, thịt luộc, bún rau chấm tương đen','Healthy',4.7],
+      ['Bì cuốn mắm nêm','anvat',30,'O','Thơm lừng thính gạo, đậm đà vị mắm nêm pha dứa','Nhẹ nhàng',4.5],
+      ['Bò bía mặn','anvat',25,'O','Nhân củ sắn, lạp xưởng, tép khô chấm tương đen đậu phộng','Ký ức',4.5],
+      ['Gỏi khô bò đu đủ','anvat',32,'O','Đu đủ bào giòn sần sật, gan khô bò đậm vị giấm đen','Thanh mát',4.6],
+      ['Cá viên chiên nước mắm','anvat',40,'OK','Xiên que chiên giòn đảo mắm tỏi ớt thơm lừng','Tụ tập',4.7],
+      ['Xiên que thập cẩm','anvat',35,'OK','Đủ loại cá viên, bò viên, phô mai kéo sợi','Vui miệng',4.5],
+      ['Hồ lô nướng','anvat',28,'O','Thịt nướng ngọt thơm lớp vỏ bóng mật ong','Thơm lừng',4.4],
+      ['Phá lấu bò chấm bánh mì','anvat',38,'OK','Nước dừa béo thơm ngũ vị hương cực kỳ bắt bánh mì','Sài Gòn',4.8],
+      ['Phá lấu xào me','anvat',42,'OK','Phá lấu chua ngọt đậm vị me kèm rau muống giòn','Đậm đà',4.6],
+      ['Bột chiên trứng giòn','anvat',35,'OK','Bột giòn ngoài mềm trong, đu đủ bào chấm xì dầu chua','Đường phố',4.7],
+      ['Hột vịt lộn xào me','anvat',30,'OK','Trứng béo ngậy hòa sốt me chua cay, rau răm thơm','Khoái khẩu',4.7],
+      ['Trứng cút lộn xào bơ tỏi','anvat',32,'OK','Thơm nức mũi bơ tỏi phi, tóp mỡ giòn tan','Cực cuốn',4.6],
+      ['Cút chiên bơ','anvat',45,'OK','Chim cút da giòn thịt mềm thấm đẫm bơ tỏi','Béo thơm',4.6],
+      ['Chân gà sả tắc','anvat',45,'OK','Giòn sần sật, chua cay thơm dịu sả ớt tắc tươi','Mồi bén',4.7],
+      ['Chân gà nướng mật ong','anvat',48,'CK','Da giòn xém cạnh, vị cay mật ong ăn kèm muối ớt xanh','Tối vui',4.6],
+      ['Tai heo ngâm sả tắc','anvat',48,'OK','Giòn rụm chua ngọt thanh mát không hề ngấy','Món nhắm',4.5],
+      ['Nem chua rán','anvat',35,'OK','Chiên xù giòn nóng chấm tương ớt cay tê','Hà Nội style',4.6],
+      ['Nem nướng Ninh Hòa','anvat',55,'TC','Nem nướng thơm lừng cuốn rau sống chấm sốt tương béo','Bán chạy',4.8],
+      ['Bánh xèo miền Tây','anvat',48,'CO','Vỏ vàng giòn rụm đầy tôm thịt giá đỗ cuốn cải xanh','No nê',4.7],
+      ['Bánh khọt Vũng Tàu','anvat',45,'CO','Chiếc bánh nhỏ giòn viền, nhân tôm tươi mỡ hành','Đặc sản',4.7],
+      ['Bánh căn Phan Thiết','anvat',40,'SO','Nướng khuôn đất giòn nhẹ chấm mắm nêm xoài bào','Ấm nóng',4.6],
+      ['Chả giò rế hải sản','anvat',42,'O','Vỏ rế giòn tan nhân tôm mực béo mayonnaise','Giòn rụm',4.5],
+      ['Chuối chiên mè','anvat',15,'O','Chuối sứ ép dẹt chiên phồng giòn rụm thơm mè','Giá rẻ',4.6],
+      ['Khoai lang lắc phô mai','anvat',25,'O','Khoai ngọt bùi phủ lớp bột phô mai mặn béo','Học sinh mê',4.5],
+      ['Khoai tây lốc xoáy','anvat',22,'O','Xoắn ốc giòn tan phủ bột xí muội hoặc phô mai','Bắt mắt',4.3],
+      ['Bắp xào tôm khô bơ','anvat',25,'OK','Hạt bắp ngọt béo bơ, thơm mùi tép khô và hành lá','Quen thuộc',4.7],
+      ['Xoài lắc muối ớt','anvat',20,'O','Xoài keo giòn chua lắc muối tôm ớt cay tê','Chua cay',4.6],
+      ['Cóc dầm bò khô','anvat',25,'O','Cóc non giòn sần sật hòa khô bò cay mặn','Kích thích',4.5],
+      ['Sữa chua túi dẻo','anvat',12,'O','Mát lạnh dẻo mịn gợi nhớ tuổi thơ mùa hè','Giải nhiệt',4.5],
+      ['Rau câu sơn thủy','anvat',18,'O','Giòn mát thơm vị lá dứa, cà phê và nước cốt dừa','Mát lành',4.4],
+      // 5. launuong — 28 món
+      ['Lẩu Thái Tomyum hải sản','launuong',145,'CK','Chua cay thơm lừng sả chanh lá kaffir cùng tôm mực','Tụ tập bạn bè',4.8],
+      ['Lẩu gà lá é Phú Yên','launuong',135,'CK','Gà ta dai ngọt hòa vị lá é the mát và ớt xiêm xanh','Đặc sắc',4.8],
+      ['Lẩu bò nhúng dấm','launuong',155,'C','Nước dừa dấm chua thanh, bò tươi cuốn bánh tráng','Thanh mát',4.7],
+      ['Lẩu bò thập cẩm mắm ruốc','launuong',140,'CK','Nước lèo béo đậm vị mắm ruốc cùng gân sách bò','Bình Dương',4.6],
+      ['Lẩu cá kèo lá giang','launuong',130,'C','Cá kèo tươi sống nấu lá giang chua dịu mát ruột','Miền Tây',4.7],
+      ['Lẩu cá hú chua cay','launuong',115,'C','Cá hú béo mềm nấu canh chua bông điên điển rau nhút','Đậm vị',4.5],
+      ['Lẩu mắm miền Tây','launuong',165,'C','Hội tụ hải sản, thịt quay và rổ rau đồng phong phú','Đặc sản',4.7],
+      ['Lẩu dê thuốc bắc','launuong',160,'CK','Thịt dê mềm ngọt nước tiềm thảo mộc ấm bụng','Bổ dưỡng',4.6],
+      ['Lẩu riêu cua bắp bò sườn sụn','launuong',150,'C','Riêu cua béo ngậy, sườn sụn giòn sật thơm giấm bỗng','Cực phẩm',4.7],
+      ['Lẩu nấm chay dưỡng sinh','launuong',125,'C','Nước dùng ngọt thanh từ các loại nấm quý tốt sức khỏe','Healthy',4.6],
+      ['Lẩu ếch măng cay','launuong',135,'CK','Thịt ếch xào sả ớt săn chắc ăn kèm măng chua cay','Gây nghiện',4.6],
+      ['Lẩu hải sản chua cay','launuong',155,'CK','Đầy ắp tôm, nghêu, mực, cá viên trong nước lẩu nóng','Phổ biến',4.6],
+      ['Lẩu Tứ Xuyên mala','launuong',175,'CK','Vị cay tê đầu lưỡi đặc trưng hoa tiêu Trung Hoa','Cay nồng',4.7],
+      ['Lẩu tokbokki phô mai','launuong',110,'TC','Bánh gạo Hàn Quốc dẻo ngập trong lớp phô mai kéo sợi','Giới trẻ mê',4.6],
+      ['Lẩu cháo chim bồ câu','launuong',165,'C','Cháo đậu xanh nấm thơm bổ dưỡng ấm lòng đêm mát','Bổ dưỡng',4.6],
+      ['Lẩu đuôi bò','launuong',155,'CK','Đuôi bò hầm mềm dẻo chấm chao cay thơm béo','Ấm bụng',4.7],
+      ['Ba chỉ heo nướng Hàn Quốc','launuong',120,'CK','Ba chỉ xém cạnh cuốn xà lách kim chi chấm ssamjang','Không bao giờ ngán',4.8],
+      ['Bò nướng ngói','launuong',130,'CK','Thịt bò ướp thấm nướng trên viên ngói đỏ giữ độ mềm','Vui miệng',4.6],
+      ['Bò nướng lá lốt','launuong',55,'CO','Thịt bò bằm cuốn lá lốt thơm nức mũi chấm mắm nêm','Đặc sản SG',4.7],
+      ['Bò nướng mỡ chài','launuong',60,'CO','Mỡ chài tan chảy giữ miếng bò nướng béo mềm','Thơm béo',4.6],
+      ['Dê nướng chao','launuong',135,'CK','Thịt dê ướp chao đỏ nướng than hoa không hề hôi','Mồi bén',4.6],
+      ['Gà nướng muối ớt','launuong',125,'C','Gà nguyên con da giòn rụm cay nồng muối ớt','Tiệc gia đình',4.7],
+      ['Gà nướng cơm lam','launuong',140,'C','Gà nướng than ăn cùng ống cơm lam dẻo thơm Tây Nguyên','Ngon lạ',4.7],
+      ['Vú heo nướng chao','launuong',95,'CK','Giòn sần sật thấm vị chao béo chấm chao sa tế','Quán nhậu',4.6],
+      ['Sườn heo nướng BBQ','launuong',145,'C','Sườn cây mềm tách xương phủ sốt BBQ khói đậm đà','Hấp dẫn',4.7],
+      ['Bạch tuộc nướng sa tế','launuong',105,'CK','Bạch tuộc tươi giòn sần sật phủ sa tế cay thơm','Tươi ngon',4.6],
+      ['Tôm sú nướng muối ớt','launuong',135,'CK','Tôm chắc thịt nướng đỏ au thấm muối ớt cay mặn','Đậm vị',4.6],
+      ['Hào nướng mỡ hành phô mai','launuong',85,'CK','Hàu sữa béo múp nướng mỡ hành đậu phộng hoặc phô mai','Khoái khẩu',4.7],
+      // 6. haisan — 25 món
+      ['Ốc hương xào bơ tỏi','haisan',95,'COK','Ốc hương giòn ngọt quyện sốt bơ tỏi béo chấm bánh mì','Vua các loại ốc',4.8],
+      ['Ốc hương rang muối ớt','haisan',95,'CK','Vỏ ốc phủ muối ớt cay mặn càng ăn càng cuốn','Cay mặn',4.7],
+      ['Ốc len xào dừa','haisan',75,'COK','Ốc len béo ngậy nước cốt dừa thơm mùi rau răm','Miền Tây',4.8],
+      ['Ốc mỡ xào me','haisan',70,'COK','Thịt ốc mỡ béo mềm hòa sốt me chua ngọt tóp mỡ','Bán chạy',4.7],
+      ['Ốc tỏi nướng mỡ hành','haisan',85,'CK','Thịt ốc tỏi dày giòn thơm lừng mỡ hành đậu phộng','Tươi ngon',4.6],
+      ['Ốc móng tay xào rau muống','haisan',75,'CK','Ốc móng tay ngọt thịt xào tỏi cùng rau muống giòn','Đưa cơm',4.7],
+      ['Ốc cà na xào bơ cay','haisan',70,'OK','Ốc nhỏ nhưng đậm vị bơ cay ăn cực vui miệng','Gây nghiện',4.5],
+      ['Sò huyết rang me','haisan',85,'CK','Sò huyết mọng ngọt phủ sốt me chua cay kích thích','Hấp dẫn',4.7],
+      ['Sò điệp nướng phô mai','haisan',90,'CK','Cồi sò điệp ngọt mềm dưới lớp phô mai tan chảy','Béo ngậy',4.7],
+      ['Nghêu hấp sả ớt','haisan',55,'COK','Nước dùng ngọt thanh thơm sả ớt ấm bụng','Quen thuộc',4.6],
+      ['Nghêu hấp Thái','haisan',65,'CK','Nước hấp chua cay kiểu Thái húp mãi không ngán','Chua cay',4.7],
+      ['Càng ghẹ rang muối tuyết','haisan',110,'CK','Càng ghẹ chắc thịt rang muối tuyết mặn cay giòn rụm','Mồi bén',4.7],
+      ['Ghẹ hấp bia','haisan',180,'C','Ghẹ tươi hấp bia giữ trọn vị ngọt tự nhiên của biển','Tươi sống',4.7],
+      ['Cua rang me','haisan',220,'C','Cua thịt chắc nịch áo sốt me chua ngọt đậm đà','Cao cấp',4.8],
+      ['Cua hấp sả','haisan',210,'C','Thịt cua ngọt lịm chấm muối tiêu chanh xanh','Ngọt thịt',4.7],
+      ['Tôm càng xanh nướng mọi','haisan',195,'CK','Tôm càng gạch son nướng than thơm lừng ngọt thịt','Đáng thử',4.8],
+      ['Tôm sú hấp nước dừa','haisan',145,'C','Tôm sú giòn ngọt thấm hương dừa xiêm thanh mát','Thanh ngọt',4.6],
+      ['Mực sữa chiên nước mắm','haisan',95,'CK','Mực sữa giòn tan áo nước mắm tỏi đường mặn ngọt','Ăn là ghiền',4.7],
+      ['Mực một nắng nướng sa tế','haisan',125,'CK','Mực dày ngọt thịt nướng sa tế cay thơm chấm muối xanh','Quán nhậu',4.7],
+      ['Mực nhồi thịt sốt cà','haisan',90,'TC','Mực mềm nhồi thịt bằm nấm mèo sốt cà chua đậm đà','Cơm nhà',4.5],
+      ['Bạch tuộc xào cay','haisan',105,'CK','Bạch tuộc giòn sần sật xào sốt ớt Hàn Quốc đỏ rực','Cay ngon',4.6],
+      ['Cá bóp nướng muối ớt','haisan',120,'C','Cá bóp béo mềm da giòn nướng muối ớt xanh','Tươi ngon',4.6],
+      ['Cá kèo nướng ống tre','haisan',95,'CK','Cá kèo thơm mùi tre cháy chấm mắm me đậm đà','Dân dã',4.6],
+      ['Cá hồi áp chảo sốt cam','haisan',145,'C','Cá hồi béo ngậy cân bằng vị chua thanh của sốt cam','Sang trọng',4.7],
+      ['Hàu sống chấm mù tạt','haisan',85,'CK','Hàu sữa tươi mát lạnh vắt chanh ăn kèm mù tạt cay','Tươi mát',4.5],
+      // 7. nhat — 25 món
+      ['Ramen Tonkotsu xương heo','nhat',95,'TCK','Nước dùng xương heo ninh trắng đục béo ngậy, chashu mềm','Chuẩn Nhật',4.8],
+      ['Ramen Miso cay','nhat',92,'TCK','Hương tương Miso Nhật đậm đà thêm vị cay ấm','Ấm bụng',4.6],
+      ['Ramen Shoyu truyền thống','nhat',88,'TC','Nước tương Nhật thanh trong, rong biển và trứng lòng đào','Thanh nhẹ',4.5],
+      ['Udon bò Nhật','nhat',85,'TC','Sợi mì Udon to dai mềm, thịt bò hầm hành tây ngọt','Dễ ăn',4.6],
+      ['Soba lạnh chấm tương','nhat',78,'TO','Mì kiều mạch mát lạnh giải nhiệt chấm nước tương dashi','Mát lành',4.5],
+      ['Sushi cá hồi tổng hợp','nhat',135,'TC','Cá hồi tươi béo tan ngay trên cơm giấm dẻo','Bán chạy',4.8],
+      ['Sashimi cá hồi & cá ngừ','nhat',165,'C','Cá tươi cắt dày ăn kèm gừng hồng và wasabi cay','Tươi sống',4.8],
+      ['Cá hồi nướng teriyaki','nhat',115,'TC','Da giòn bóng sốt teriyaki ngọt mặn hấp dẫn','Đậm đà',4.7],
+      ['Cơm lươn nướng Unagi Don','nhat',145,'TC','Lươn Nhật mềm béo nướng sốt tare thơm lừng','Cao cấp',4.8],
+      ['Cơm bò Gyudon','nhat',75,'TC','Thịt bò thái mỏng xào hành tây ngọt đặt trên cơm nóng','Nhanh gọn',4.6],
+      ['Cơm thịt heo chiên xù Katsudon','nhat',82,'TC','Tonkatsu giòn rụm phủ trứng chần hành lá đậm vị','No nê',4.7],
+      ['Cơm cà ri Nhật Katsu','nhat',85,'TC','Sốt cà ri Nhật ngọt dịu sánh mịn kèm heo chiên xù','Hấp dẫn',4.7],
+      ['Takoyaki bạch tuộc','nhat',42,'O','Bánh tròn nóng hổi rưới sốt mayo và cá bào múa lượn','Ăn vặt',4.6],
+      ['Okonomiyaki bánh xèo Nhật','nhat',75,'CO','Bánh xèo bắp cải hải sản phủ đầy sốt ngọt béo','Độc đáo',4.5],
+      ['Gyoza há cảo áp chảo','nhat',52,'TO','Đáy giòn tan nhân thịt bằm hẹ mọng nước','Khai vị',4.6],
+      ['Tempura tôm rau củ','nhat',92,'TC','Lớp bột chiên xốp nhẹ không ngấy chấm tương củ cải','Giòn nhẹ',4.6],
+      ['Yakitori xiên gà nướng','nhat',65,'CO','Xiên gà nướng than hoa bóng sốt tare thơm lừng','Nhâm nhi',4.6],
+      ['Karaage gà chiên giòn','nhat',62,'TO','Gà ướp gừng tỏi chiên giòn mọng nước bên trong','Giòn rụm',4.7],
+      ['Salad rong biển trứng cá','nhat',55,'TO','Rong biển giòn mát lạnh trộn trứng cá tobiko nổ nhẹ','Tươi mát',4.6],
+      ['Maki cuộn California','nhat',78,'TO','Cơm cuộn thanh cua, bơ béo, trứng cá cam đẹp mắt','Dễ ăn',4.5],
+      ['Maki bơ cá ngừ','nhat',82,'TO','Bơ chín dẻo hòa quyện cá ngừ tươi chấm xì dầu','Béo thanh',4.5],
+      ['Temaki cuộn tay','nhat',58,'O','Rong biển giòn hình nón cuốn cá hồi và rau củ','Vui miệng',4.4],
+      ['Trứng hấp Chawanmushi','nhat',45,'TO','Trứng hấp mềm mịn như pudding nhân tôm nấm gà','Mềm tan',4.6],
+      ['Mì Ý kiểu Nhật Napolitan','nhat',78,'TC','Mì xào sốt cà chua xúc xích phô mai mang phong cách Nhật','Thân quen',4.5],
+      ['Bánh cá Taiyaki nhân đậu đỏ','nhat',28,'O','Bánh cá nướng nóng vỏ giòn mềm nhân đậu đỏ ngọt','Tráng miệng',4.5],
+      // 8. han — 22 món
+      ['Bibimbap cơm trộn thố đá','han',82,'TC','Cơm cháy giòn đáy thố trộn rau củ, bò, trứng và tương ớt','Chuẩn Hàn',4.7],
+      ['Tokbokki bánh gạo cay phô mai','han',58,'OK','Bánh gạo dẻo ngập sốt cay ngọt phủ phô mai kéo sợi','Học sinh mê',4.7],
+      ['Kimbap cuộn thập cẩm','han',45,'STO','Cơm cuộn rong biển đầy trứng, thanh cua, củ cải vàng','Tiện lợi',4.6],
+      ['Kimbap bò bulgogi','han',55,'STO','Nhân bò xào tương ngọt đậm đà thơm dầu mè','Đậm vị',4.6],
+      ['Canh kim chi đậu hũ thịt heo','han',75,'TC','Canh chua cay nóng hổi ăn cùng cơm trắng cực đỉnh','Ấm bụng',4.7],
+      ['Canh sườn bò Galbitang','han',115,'TC','Nước súp trong ngọt thanh, sườn bò hầm mềm róc xương','Bổ dưỡng',4.6],
+      ['Canh rong biển thịt bò','han',72,'ST','Canh truyền thống Hàn Quốc ngọt dịu tốt sức khỏe','Thanh mát',4.5],
+      ['Gà rán sốt cay Hàn Quốc','han',95,'CKO','Gà giòn rụm áo sốt tương ớt cay ngọt rắc mè rang','Bán chạy',4.8],
+      ['Gà rán sốt mật ong tỏi','han',98,'CKO','Vỏ giòn thơm nức tỏi và mật ong béo ngọt dịu','Gây nghiện',4.8],
+      ['Gà phô mai kéo sợi','han',125,'CK','Chảo gà cay bao quanh bởi vòng phô mai nóng tan chảy','Tụ tập',4.7],
+      ['Bulgogi bò xào tương ngọt','han',105,'TC','Thịt bò thái mỏng ướp lê xào hành tây thơm mềm','Ngọt thơm',4.6],
+      ['Miến trộn Japchae','han',68,'TO','Miến khoai lang dai trộn dầu mè, nấm, rau củ màu sắc','Thơm ngon',4.5],
+      ['Bánh xèo kim chi Kimchijeon','han',55,'CO','Bánh xèo giòn rụm chua cay đậm vị kim chi lên men','Khai vị',4.5],
+      ['Bánh xèo hải sản Haemul Pajeon','han',68,'CO','Đầy hành lá và mực tôm chiên giòn chấm xì dầu dấm','Hấp dẫn',4.6],
+      ['Mì lạnh Naengmyeon','han',85,'T','Sợi mì kiều mạch dai ngập trong nước dùng đá mát lạnh','Giải nhiệt',4.5],
+      ['Mì cay Ramyun trứng phô mai','han',52,'CKO','Mì Hàn Quốc cay nóng thêm lát phô mai béo ngậy','Ăn đêm',4.6],
+      ['Chân giò heo hầm Jokbal','han',145,'CK','Chân giò mềm dẻo đậm vị tương ngũ vị ăn kèm kim chi','Mồi bén',4.6],
+      ['Chả cá Odeng xiên nước dùng','han',35,'OK','Xiên chả cá mềm trong nước dùng củ cải nóng hổi','Ấm nóng',4.6],
+      ['Xúc xích bọc khoai tây chiên','han',32,'O','Corndog giòn rụm lắc đường và tương cà mù tạt','Đường phố',4.5],
+      ['Cơm nắm cá ngừ mayo Hàn Quốc','han',35,'SO','Trộn cá ngừ béo rong biển vụn vo tròn dễ ăn','Nhanh gọn',4.4],
+      ['Đậu hũ non hầm cay Sundubu','han',78,'TC','Đậu hũ mềm tan trong nồi đất đỏ rực thơm hải sản','Nóng hổi',4.7],
+      ['Gà tần sâm Samgyetang','han',155,'TC','Gà non nhồi gạo nếp táo tàu hầm nhân sâm bổ dưỡng','Cao cấp',4.7],
+      // 9. hoa — 22 món
+      ['Há cảo tôm tươi','hoa',55,'ST','Vỏ trong mỏng dai ôm trọn nhân tôm giòn sần sật','Dimsum chuẩn',4.8],
+      ['Xíu mại trứng cua','hoa',52,'ST','Nhân thịt tôm chắc ngọt điểm trứng cua cam bắt mắt','Bán chạy',4.7],
+      ['Chân gà tàu xì hấp','hoa',48,'STO','Hấp mềm rục thấm đẫm sốt tàu xì cay dịu thơm lừng','Gây nghiện',4.7],
+      ['Bánh bao xá xíu hấp','hoa',42,'SO','Vỏ bánh trắng xốp mở ra nhân xá xíu mật ong đỏ au','Truyền thống',4.6],
+      ['Bánh bao kim sa trứng muối','hoa',48,'SO','Dòng nhân trứng muối hoàng kim tan chảy béo bùi','Cực phẩm',4.8],
+      ['Bánh cuốn tôm chiên giòn','hoa',58,'ST','Vỏ mềm mướt cuộn lớp bánh giòn rụm nhân tôm tươi','Kết cấu đỉnh',4.8],
+      ['Sủi cảo tôm thịt Hà Tôn Quyền','hoa',62,'TCK','Viên sủi cảo to đẫm nhân kèm cải xanh và tóp mỡ','Huyền thoại Q11',4.8],
+      ['Vịt quay da giòn Quảng Đông','hoa',145,'TC','Da vịt giòn tan màu cánh gián chấm sốt tương hoa quả','Sang vị',4.8],
+      ['Xá xíu mật ong','hoa',85,'TC','Thịt nạc vai nướng mật ong cháy cạnh thơm ngọt','Đậm đà',4.7],
+      ['Heo quay da nổ','hoa',88,'TC','Lớp da giòn rộp rộp thịt mềm mọng chấm mù tạt vàng','Giòn tan',4.7],
+      ['Đậu hũ Tứ Xuyên Mapo Tofu','hoa',68,'TC','Đậu hũ non mềm mượt sốt thịt bằm cay tê hoa tiêu','Bắt cơm',4.6],
+      ['Mì vịt quay tiềm thuốc bắc','hoa',78,'TCK','Sợi mì dai, đùi vịt quay ngâm nước tiềm thơm dịu','Đậm vị Hoa',4.7],
+      ['Mì hoành thánh nước','hoa',48,'STCK','Nước dùng thanh ngọt từ cá khô, hoành thánh dai mềm','Chợ Lớn',4.6],
+      ['Cháo ếch Singapore','hoa',72,'CK','Cháo trắng sánh ăn cùng niêu ếch kho tiêu cay sánh','Ấm bụng đêm',4.8],
+      ['Cháo thập cẩm Quảng Đông','hoa',55,'SK','Cháo nhuyễn mịn nấu cùng thịt bằm, gan, trứng bắc thảo','Dễ tiêu',4.6],
+      ['Bò xào cải làn sốt dầu hào','hoa',82,'TC','Cải làn xanh giòn, bò mềm bóng mượt sốt dầu hào','Hài hòa',4.5],
+      ['Gà hấp muối kiểu Hoa','hoa',115,'TC','Da gà vàng óng giòn sật thịt thơm dịu gừng hành','Thanh ngọt',4.6],
+      ['Phá lấu heo người Hoa','hoa',52,'COK','Tai, lưỡi, bao tử khìa nước dừa ngũ vị đậm đà','Độc đáo',4.6],
+      ['Củ cải chiên giòn kiểu Hồng Kông','hoa',48,'SO','Chiên vàng giòn thơm lạp xưởng, chấm tương ớt XO','Khai vị',4.6],
+      ['Tàu hũ ky cuộn tôm chiên','hoa',55,'SO','Vỏ tàu hũ ky giòn tan nhân tôm bằm ngọt thịt','Béo giòn',4.6],
+      ['Khổ qua nhồi thịt tiềm','hoa',55,'TC','Vị đắng thanh mát cân bằng nhân thịt đậm đà mềm ngon','Giải nhiệt',4.5],
+      ['Chè mè đen nóng','hoa',30,'OK','Sánh mịn thơm lừng hương mè đen rang ấm lòng','Tráng miệng',4.6],
+      // 10. au — 25 món
+      ['Pizza hải sản phô mai','au',135,'TC','Đế bánh giòn xốp đầy tôm mực phủ phô mai Mozzarella','Chia sẻ bạn bè',4.7],
+      ['Pizza pepperoni xúc xích Ý','au',125,'TC','Xúc xích cay nhẹ giòn viền hòa sốt cà chua thảo mộc','Cổ điển',4.7],
+      ['Pizza 4 loại phô mai','au',145,'TC','Béo ngậy khó cưỡng rưới mật ong ngọt dịu chuẩn Ý','Cực phẩm',4.8],
+      ['Pizza bò bằm nấm','au',120,'TC','Bò bằm đậm vị cùng nấm tươi và ớt chuông giòn','Dễ ăn',4.5],
+      ['Burger bò phô mai 2 tầng','au',78,'TCO','2 lớp bò nướng mọng nước kẹp phô mai Cheddar tan chảy','No nê',4.7],
+      ['Burger gà giòn cay','au',62,'TCO','Ức gà chiên giòn cay rụm cùng sốt mayo xà lách','Nhanh gọn',4.6],
+      ['Burger cá hồi teriyaki','au',85,'TC','Cá hồi phi lê nướng sốt teriyaki hài hòa béo ngậy','Mới lạ',4.5],
+      ['Mì Ý sốt bò bằm Bolognese','au',75,'TC','Sốt cà chua hầm bò bằm thơm lá oregano và phô mai','Quốc dân Âu',4.7],
+      ['Mì Ý Carbonara kem trứng','au',82,'TC','Sốt kem béo ngậy cùng thịt xông khói giòn mặn','Béo thơm',4.7],
+      ['Mì Ý hải sản sốt cà','au',88,'TC','Tôm mực tươi xào dầu oliu quyện sốt cà chua cay nhẹ','Tươi ngon',4.6],
+      ['Mì Ý pesto húng quế','au',85,'TC','Sốt xanh thơm lừng lá húng quế, hạt thông và phô mai','Tinh tế',4.6],
+      ['Beefsteak sốt tiêu đen','au',145,'C','Thăn bò áp chảo mềm mọng kèm khoai tây nghiền','Hẹn hò',4.8],
+      ['Beefsteak sốt phô mai nấm','au',155,'C','Đậm đà béo ngậy sốt nấm kem phô mai ấm nóng','Sang trọng',4.7],
+      ['Cá hồi phi lê áp chảo','au',155,'C','Da cá giòn rụm thịt mềm ẩm ăn kèm măng tây nướng','Healthy',4.7],
+      ['Sườn nướng BBQ kiểu Mỹ','au',165,'C','Dẻ sườn lớn nướng mềm rục phủ sốt khói ngọt cay','Tiệc vui',4.8],
+      ['Gà rán giòn cay Jollibee style','au',48,'TCO','Vỏ giòn tan thịt mọng nước chấm sốt gravy béo','Khoái khẩu',4.7],
+      ['Combo Mì Ý Jolly & gà giòn','au',75,'TCO','Mì Ý sốt ngọt xúc xích kết hợp miếng gà giòn nóng','Bán chạy',4.7],
+      ['Khoai tây chiên lắc phô mai','au',35,'O','Khoai cắt thanh vàng giòn lắc bột phô mai đậm đà','Ăn vặt',4.6],
+      ['Gà nuggets sốt BBQ','au',42,'O','Từng miếng gà chiên giòn vừa miệng chấm sốt BBQ','Trẻ mê',4.4],
+      ['Hotdog xúc xích Đức','au',38,'SO','Xúc xích giòn dai kẹp bánh mềm phủ mù tạt vàng','Tiện lợi',4.4],
+      ['Bánh mì Sandwich gà nướng','au',45,'ST','Gà nướng thảo mộc kẹp cà chua xà lách sốt tiêu','Nhẹ bụng',4.5],
+      ['Salad ức gà Caesar','au',68,'T','Xà lách Romaine giòn, bánh mì nướng, sốt phô mai','Giữ dáng',4.6],
+      ['Salad cá ngừ dầu giấm','au',62,'T','Cá ngừ béo bùi trộn cà chua bi, dưa leo dầu oliu','Tươi mát',4.5],
+      ['Tacos bò cay Mexico','au',72,'CO','Vỏ giòn kẹp bò bằm cay, bơ guacamole và salsa','Độc đáo',4.6],
+      ['Burrito gà nướng','au',78,'TC','Cuộn lớn đầy cơm Mexico, đậu đen, phô mai và gà nướng','No căng',4.6],
+      // 11. chay — 20 món
+      ['Cơm tấm sườn non chay','chay',40,'ST','Sườn non đậu nành nướng thơm chan nước mắm chay','Thanh đạm',4.6],
+      ['Cơm chiên sen chay','chay',48,'TC','Hạt sen bùi ngọt rang cùng cơm tơi và rau củ tươi','Tinh tế',4.6],
+      ['Phở chay nấm hương','chay',42,'ST','Nước dùng rau củ ngọt tự nhiên thơm nấm đông cô','Nhẹ nhàng',4.7],
+      ['Bún bò Huế chay','chay',45,'ST','Hương sả thơm lừng, đậu hũ ky, nấm bào ngư giòn','Đậm vị chay',4.7],
+      ['Bún riêu chay','chay',40,'ST','Riêu đậu hũ béo mềm hòa nước cà chua thanh mát','Dễ ăn',4.6],
+      ['Bún mắm chay','chay',45,'TC','Chao và tương hột tạo hương vị đậm đà kiểu miền Tây','Đặc sắc',4.5],
+      ['Hủ tiếu chay thập cẩm','chay',42,'ST','Nước hầm củ cải lê táo ngọt thanh đầy nấm rau','Thanh ngọt',4.6],
+      ['Mì Quảng chay','chay',45,'TC','Đậu hũ rim nghệ ăn kèm bánh tráng giòn và rau sống','Xứ Quảng',4.6],
+      ['Bánh mì chay pate nấm','chay',25,'SO','Pate làm từ nấm và hạt béo ngậy không kém mặn','Sáng nhanh',4.6],
+      ['Gỏi cuốn chay tương đen','chay',28,'TO','Cuốn đầy nấm, đậu hũ chiên giòn, rau thơm tươi mát','Healthy',4.7],
+      ['Đậu hũ non sốt cà chua nấm','chay',42,'TC','Đậu hũ mềm mượt hòa sốt cà chua nấm rơm ấm nóng','Cơm nhà',4.5],
+      ['Nấm đùi gà kho tiêu','chay',48,'TC','Nấm dai ngọt kho keo tiêu xanh ăn cực kỳ bắt cơm','Đưa cơm',4.7],
+      ['Canh chua chay rau nhút','chay',42,'TC','Vị chua thanh của me, dứa, bạc hà và đậu bắp giòn','Giải nhiệt',4.6],
+      ['Chả giò chay khoai môn','chay',38,'O','Giòn rụm bùi béo nhân khoai môn nấm mèo đậu xanh','Giòn tan',4.6],
+      ['Bánh xèo chay nấm bào ngư','chay',45,'CO','Vỏ bánh giòn thơm cốt dừa nhân nấm và đậu xanh','Hấp dẫn',4.6],
+      ['Cà ri chay chấm bánh mì','chay',48,'TC','Nước cốt dừa béo thơm cùng khoai lang bí đỏ mềm','Béo bùi',4.7],
+      ['Lẩu nấm chay thập cẩm','chay',125,'C','Hội tụ nhiều loại nấm quý trong nước lẩu thanh ngọt','Tụ tập chay',4.8],
+      ['Rau củ luộc kho quẹt chay','chay',45,'TC','Rau củ tươi xanh chấm kho quẹt nấm tiêu cay mặn','Dân dã',4.7],
+      ['Đậu hũ ky xào sả ớt','chay',42,'TC','Giòn dai thấm sả ớt cay thơm rất hợp bữa trưa','Bắt cơm',4.5],
+      ['Cơm trộn bát đá chay','chay',58,'TC','Rau củ đầy màu sắc trộn tương ớt Hàn Quốc chay','Mới lạ',4.6],
+      // 12. douong — 24 món
+      ['Cà phê sữa đá Sài Gòn','douong',28,'STO','Đậm vị Robusta phin hòa sữa đặc ngọt béo đá lạnh','Biểu tượng SG',4.9],
+      ['Bạc xỉu đá nhiều sữa','douong',30,'STO','Êm dịu béo ngậy sữa tươi sữa đặc, thoảng hương cà phê','Dễ uống',4.8],
+      ['Cà phê muối Huế','douong',32,'STO','Lớp kem muối mặn béo cân bằng vị đắng cà phê','Hot trend',4.8],
+      ['Cà phê trứng Hà Nội','douong',38,'SO','Kem trứng đánh bông mịn béo thơm không hề tanh','Đặc sản',4.7],
+      ['Cold brew cam sả','douong',45,'TO','Ủ lạnh êm mượt kết hợp vị cam tươi và sả thanh mát','Tỉnh táo',4.7],
+      ['Espresso tonic','douong',48,'TO','Cà phê đậm quyện nước tonic sủi bọt thanh sảng khoái','Mới lạ',4.5],
+      ['Matcha latte đá','douong',45,'STO','Trà xanh Nhật thơm đắng nhẹ hòa sữa tươi béo mịn','Thanh mát',4.7],
+      ['Matcha kem cheese','douong',50,'TO','Vị trà xanh hòa lớp kem phô mai mặn béo tan chảy','Khoái khẩu',4.7],
+      ['Trà sữa trân châu đường đen','douong',42,'TOK','Trân châu dai dẻo áo mật đường đen thơm lừng','Quốc dân',4.8],
+      ['Trà sữa ô long nướng','douong',45,'TO','Hương trà ô long rang đậm đà hậu vị ngọt sâu','Bán chạy',4.8],
+      ['Trà sữa khoai môn','douong',40,'TO','Béo bùi thơm dịu hương khoai môn tím ngọt vừa','Dễ ghiền',4.6],
+      ['Trà sữa thái xanh','douong',30,'TO','Thơm nồng trà Thái xanh cùng sữa béo thanh mát','Giá sinh viên',4.6],
+      ['Trà sữa thái đỏ','douong',30,'TO','Màu cam bắt mắt, vị trà đậm béo chuẩn đường phố','Phổ biến',4.5],
+      ['Trà đào cam sả','douong',38,'TO','Giải nhiệt số 1 với miếng đào giòn và hương sả dịu','Giải nhiệt',4.8],
+      ['Trà vải hạt chia','douong',35,'TO','Trái vải ngọt mọng kết hợp hạt chia tốt cho da','Thanh mát',4.6],
+      ['Trà ổi hồng macchiato','douong',42,'TO','Chua ngọt hương ổi hồng phủ lớp kem sữa mặn béo','Tươi mới',4.7],
+      ['Trà dâu tằm thanh mát','douong',38,'TO','Màu đỏ tím đẹp mắt, chua ngọt tự nhiên giải nóng','Mát lạnh',4.6],
+      ['Trà chanh giã tay','douong',28,'TOK','Thơm tinh dầu chanh Quảng Đông chua mát sảng khoái','Gây sốt',4.7],
+      ['Hồng trà kem cheese','douong',40,'TO','Hồng trà đậm chát nhẹ dưới lớp foam phô mai sánh mịn','Béo thơm',4.6],
+      ['Nước mía tắc siêu sạch','douong',15,'STO','Ngọt lịm mát lạnh thêm chút thơm chua của trái tắc','Rẻ mà đỉnh',4.8],
+      ['Sinh tố bơ sầu riêng','douong',42,'TO','Đặc sánh béo ngậy bơ sáp hòa mùi sầu riêng nồng nàn','Năng lượng',4.8],
+      ['Sinh tố xoài sữa chua','douong',38,'TO','Xoài cát chín ngọt xay cùng sữa chua thanh mát','Tươi ngon',4.6],
+      ['Nước ép dưa hấu bạc hà','douong',32,'TO','Nguyên chất mát lạnh thêm lá bạc hà the dịu','Healthy',4.6],
+      ['Sữa tươi trân châu đường đen','douong',40,'TOK','Không chứa trà, sữa tươi béo lạnh cùng trân châu nóng','Ngọt dịu',4.7],
+      // 13. trangmieng — 22 món
+      ['Chè khúc bạch hạnh nhân','trangmieng',38,'OC','Khúc bạch béo mềm, nhãn ngọt thanh rắc hạnh nhân giòn','Giải nhiệt',4.8],
+      ['Chè Thái sầu riêng','trangmieng',38,'OK','Đầy topping thốt nốt, mít, thạch và sầu riêng thơm béo','Huyền thoại',4.8],
+      ['Chè bưởi An Giang','trangmieng',28,'O','Cùi bưởi giòn sần sật hòa đậu xanh và nước cốt dừa','Giòn ngon',4.7],
+      ['Chè đậu xanh đánh','trangmieng',25,'O','Mịn bùi béo thơm nước cốt dừa chan đá bào mát lạnh','Truyền thống',4.5],
+      ['Chè đậu đen cốt dừa','trangmieng',25,'O','Đậu đen ninh mềm tơi ngọt vừa ăn cùng dừa nạo','Quen thuộc',4.5],
+      ['Chè trôi nước nóng','trangmieng',28,'CK','Viên nếp dẻo nhân đậu xanh ngập nước gừng cay ấm','Ấm lòng',4.6],
+      ['Chè sương sa hạt lựu','trangmieng',25,'O','Nhiều màu sắc giòn vui miệng chan nước dừa béo','Mát lành',4.6],
+      ['Chè ba màu','trangmieng',25,'O','Đậu đỏ, đậu xanh, bánh lọt xanh hòa quyện đá mát','Dân dã',4.5],
+      ['Chè dưỡng nhan tuyết yến','trangmieng',40,'O','Ngọt thanh táo đỏ kỷ tử nhựa đào tốt cho sắc đẹp','Healthy',4.7],
+      ['Chè củ năng bạch quả','trangmieng',35,'O','Củ năng giòn mát, bạch quả bùi ngọt nước đường phèn','Thanh mát',4.6],
+      ['Chè bắp nếp dẻo','trangmieng',25,'O','Bắp nếp ngọt tự nhiên nấu sánh mịn thơm lá dứa','Thơm bùi',4.5],
+      ['Chè khoai dẻo Đài Loan','trangmieng',42,'O','Viên khoai dẻo mềm dai cùng sương sáo mát lạnh','Giới trẻ mê',4.7],
+      ['Tàu hũ đá trân châu đường đen','trangmieng',30,'OK','Tàu hũ mềm tan lạnh mát kết hợp trân châu dai dẻo','Ăn là ghiền',4.8],
+      ['Tàu hũ nóng gừng','trangmieng',20,'CO','Mịn mượt tan ngay trong miệng thơm nồng nước đường gừng','Hoài niệm',4.6],
+      ['Kem bơ Đà Lạt','trangmieng',38,'O','Bơ sáp xay mịn béo ngậy kết hợp viên kem dừa lạnh','Cực cuốn',4.8],
+      ['Kem xôi dừa Thái Lan','trangmieng',40,'O','Đựng trong gáo dừa tươi kèm xôi dẻo, bắp, đậu phộng','Mát lạnh',4.7],
+      ['Bánh flan caramel đá bào','trangmieng',25,'OK','Bánh flan béo trứng mềm mịn kèm cà phê sữa đá','Giá rẻ',4.7],
+      ['Bingsu xoài phô mai','trangmieng',85,'OC','Đá bào tuyết sữa mịn phủ xoài tươi và viên phô mai','Tụ tập',4.7],
+      ['Bingsu dưa lưới','trangmieng',90,'OC','Trái dưa lưới tươi mát đầy ắp đá bào sữa ngọt dịu','Đẹp mắt',4.7],
+      ['Panna cotta dâu tây','trangmieng',35,'O','Mềm núng nính vị kem sữa kết hợp sốt dâu chua ngọt','Tinh tế',4.6],
+      ['Tiramisu cà phê cacao','trangmieng',45,'O','Thơm nồng cà phê Espresso và lớp kem mascarpone béo','Sang vị',4.7],
+      ['Sữa chua nếp cẩm','trangmieng',28,'O','Nếp cẩm dẻo thơm hòa sữa chua thanh mát cực tốt bụng','Lành mạnh',4.7]
+    ];
+
+    /* =========================================================================
+       5. HASH & ENRICH 351 DISHES
+    ========================================================================= */
+    function hashStr(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return Math.abs(h);
+    }
+    function removeAccents(str) {
+      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    }
+    const SHOP_PREFIX = ['Quán','Bếp','Tiệm','Quán ăn','Cô Ba','Chú Tư','Anh Hai','Góc','Lò','Hẻm'];
+    const SHOP_SUFFIX = ['Sài Gòn','Gia Truyền','Ba Miền','Cô Út','Phố Cổ','Hương Vị','Thơm Ngon','Đất Việt','Quê Nhà','Phố Đêm','Đậm Đà'];
+    const REVIEWER_NAMES = ['Minh Anh','Hoàng Nam','Thu Trang','Gia Huy','Khánh Linh','Đức Thịnh','Bảo Ngọc','Quốc Bảo','Thảo Vy','Ngọc Hân','Tuấn Kiệt','Phương Uyên'];
+    const REVIEW_TAGS = ['Đậm vị','Giá bình dân','Phục vụ nhanh','Quán sạch sẽ','Món ruột','Đầy đặn','Chuẩn vị xưa'];
+    const REVIEW_TEXTS = [
+      'Nêm nếm vừa miệng lắm, phần ăn đầy đặn xứng đáng đồng tiền.',
+      'Chiều tan làm ghé ăn thấy ấm bụng hẳn, cô chủ niềm nở.',
+      'Nước chấm pha rất khéo, lần sau sẽ rủ bạn bè quay lại.',
+      'Không gian gọn gàng, gọi món lên nhanh không phải chờ lâu.'
+    ];
+
+    function getWikiKeyword(name, cat) {
+      const map = [
+        ['Phở','Phở'],['Bún bò Huế','Bún bò Huế'],['Bún riêu','Bún riêu'],['Bún đậu mắm tôm','Bún đậu mắm tôm'],
+        ['Bún chả','Bún chả'],['Bún mắm','Bún mắm'],['Hủ tiếu','Hủ tiếu'],['Mì Quảng','Mì Quảng'],
+        ['Cao lầu','Cao lầu'],['Bánh canh','Bánh canh'],['Cơm tấm','Cơm tấm'],['Bánh mì','Bánh mì'],
+        ['Xôi gấc','Xôi gấc'],['Xôi xéo','Xôi xéo'],['Bánh cuốn','Bánh cuốn'],['Bánh tráng trộn','Bánh tráng trộn'],
+        ['Gỏi cuốn','Gỏi cuốn'],['Bánh xèo','Bánh xèo'],['Bánh khọt','Bánh khọt'],['Ramen','Ramen'],
+        ['Udon','Udon'],['Sushi','Sushi'],['Sashimi','Sashimi'],['Bibimbap','Bibimbap'],['Tokbokki','Tteokbokki'],
+        ['Kimbap','Gimbap'],['Pizza','Pizza'],['Burger','Hamburger'],['Mì Ý','Spaghetti'],['Beefsteak','Steak'],
+        ['Cà phê sữa đá','Cà phê sữa đá'],['Trà sữa','Trà sữa trân châu'],['Tiramisu','Tiramisu'],['Chè','Chè']
+      ];
+      for (const [k, v] of map) if (name.includes(k)) return v;
+      return cat.wiki || name;
+    }
+
+    const DISHES = RAW_DISHES.map((row, idx) => {
+      const [name, catId, priceK, meal, desc, tag, baseRating] = row;
+      const h = hashStr(name + '|' + idx);
+      const cat = CATEGORIES[catId];
+      const dist = DISTRICTS[h % DISTRICTS.length];
+      const street = dist.streets[(h >> 3) % dist.streets.length];
+      const houseNo = 14 + (h % 460);
+      const jLat = ((h % 1000) / 1000 - 0.5) * 0.02;
+      const jLng = (((h >> 5) % 1000) / 1000 - 0.5) * 0.02;
+      const shopName = `${SHOP_PREFIX[h % SHOP_PREFIX.length]} ${name.split(' ').slice(0,2).join(' ')} ${SHOP_SUFFIX[(h >> 4) % SHOP_SUFFIX.length]}`;
+      const openHour = meal.includes('S') ? '06:30' : '10:00';
+      const closeHour = meal.includes('K') ? '01:00' : '22:00';
+      const reviewCount = 22 + (h % 240);
+      const sampleReviews = [0, 1].map(ri => {
+        const rh = h + ri * 83;
+        return {
+          author: REVIEWER_NAMES[rh % REVIEWER_NAMES.length],
+          rating: Math.min(5, Math.max(4, Math.round(baseRating + (ri === 0 ? 0.2 : -0.2)))),
+          date: `${2 + (rh % 35)} ngày trước`,
+          tag: REVIEW_TAGS[rh % REVIEW_TAGS.length],
+          text: REVIEW_TEXTS[rh % REVIEW_TEXTS.length]
+        };
+      });
+      return {
+        id: idx + 1, name, catId, catName: cat.name, catIcon: cat.icon,
+        priceK, meal, desc, tag, baseRating, reviewCount, shopName,
+        district: dist.name, address: `${houseNo} ${street}, ${dist.name}, TP.HCM`,
+        lat: +(dist.lat + jLat).toFixed(6), lng: +(dist.lng + jLng).toFixed(6),
+        hours: `${openHour} – ${closeHour}`, sampleReviews,
+        wikiKey: getWikiKeyword(name, cat),
+        searchStr: removeAccents(`${name} ${cat.name} ${dist.name} ${street} ${tag} ${desc} ${shopName}`)
+      };
+    });
+
+    /* =========================================================================
+       6. STATE & PERSISTENCE
+    ========================================================================= */
+    const LS = {
+      favs: 'aghn_favs_v1', history: 'aghn_history_v1',
+      reviews: 'aghn_reviews_v1', imgCache: 'aghn_img_cache_v2',
+      font: 'aghn_font_mood_v1', theme: 'aghn_theme_v1'
+    };
+    const loadLS = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+    const saveLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    const state = {
+      tab: 'random',
+      favorites: new Set(loadLS(LS.favs, [])),
+      history: loadLS(LS.history, []),
+      userReviews: loadLS(LS.reviews, {}),
+      imgCache: loadLS(LS.imgCache, {}),
+      fontMood: loadLS(LS.font, 'editorial'),
+      theme: loadLS(LS.theme, 'light'),
+      activeDish: DISHES[0],
+      userPos: null,
+      mapMode: 'single',
+      filters: { cat:'all', district:'all', price:'all', radius:'all', noRepeat:true, favOnly:false },
+      explore: { search:'', favOnly:false, sort:'rating', cat:'all', district:'all', price:'all', minStar:0, page:1, perPage:24 },
+      wheelDishes: [],
+      wheelAngle: 0,
+      lastPegIndex: -1,
+      isSpinningWheel: false,
+      isSpinningSlot: false,
+      draftStar: 5
+    };
+
+    /* =========================================================================
+       7. VINTAGE PRINT SVG FALLBACK & HYBRID IMAGE LOADER
+    ========================================================================= */
+    function escapeXml(s) { return String(s).replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c])); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    function makeDishSVG(dish) {
+      const cat = CATEGORIES[dish.catId];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+        <rect width="640" height="400" fill="${cat.c1}"/>
+        <rect x="18" y="18" width="604" height="364" rx="8" fill="none" stroke="${cat.accent}" stroke-width="2" stroke-dasharray="6 6" opacity="0.55"/>
+        <circle cx="320" cy="176" r="88" fill="#FFFDF8" stroke="${cat.accent}" stroke-width="3"/>
+        <text x="320" y="206" font-size="84" text-anchor="middle">${cat.icon}</text>
+        <text x="320" y="308" font-family="Lora, Georgia, serif" font-size="25" font-weight="700" fill="#1F1A17" text-anchor="middle">${escapeXml(dish.name.slice(0, 34))}</text>
+        <text x="320" y="338" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="${cat.accent}" text-anchor="middle">${escapeXml(cat.name.toUpperCase())}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const inflightImg = new Map();
+    async function fetchDishPhoto(dish, forceAlt = false) {
+      const key = dish.wikiKey, now = Date.now();
+      if (!forceAlt && state.imgCache[key] && (now - state.imgCache[key].ts < 604800000)) return state.imgCache[key].url;
+      if (!forceAlt && inflightImg.has(key)) return inflightImg.get(key);
+      const job = (async () => {
+        if (!forceAlt) {
+          try {
+            const res = await fetch(`https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(dish.wikiKey)}`);
+            if (res.ok) {
+              const d = await res.json();
+              const url = d?.thumbnail?.source || d?.originalimage?.source;
+              if (url && /\.(jpe?g|png|webp)(\?|$)/i.test(url)) {
+                state.imgCache[key] = { url, ts: now }; saveLS(LS.imgCache, state.imgCache); return url;
+              }
+            }
+          } catch {}
+        }
+        try {
+          const cat = CATEGORIES[dish.catId];
+          const q = `${forceAlt ? dish.name : dish.wikiKey} ${cat.en}`;
+          const res = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*`);
+          if (res.ok) {
+            const d = await res.json();
+            const valid = Object.values(d?.query?.pages || {}).map(p => ({ t:(p.title||'').toLowerCase(), i:p?.imageinfo?.[0] }))
+              .filter(x => x.i && !/logo|map|diagram|flag|icon|svg/.test(x.t) && ['image/jpeg','image/png','image/webp'].includes(x.i.mime))
+              .map(x => x.i.thumburl || x.i.url);
+            if (valid.length) {
+              const u = forceAlt ? valid[Math.floor(Math.random()*valid.length)] : valid[0];
+              state.imgCache[key] = { url: u, ts: now }; saveLS(LS.imgCache, state.imgCache); return u;
+            }
+          }
+        } catch {}
+        return null;
+      })();
+      if (!forceAlt) inflightImg.set(key, job);
+      const u = await job; inflightImg.delete(key); return u;
+    }
+
+    function hydrateImage(imgEl, dish, forceAlt = false) {
+      if (!imgEl || !dish) return;
+      imgEl.dataset.dishId = dish.id;
+      imgEl.parentElement.style.backgroundImage = `url("${makeDishSVG(dish)}")`;
+      imgEl.parentElement.style.backgroundSize = 'cover';
+      imgEl.parentElement.style.backgroundPosition = 'center';
+      imgEl.classList.remove('loaded');
+      fetchDishPhoto(dish, forceAlt).then(url => {
+        if (!url || imgEl.dataset.dishId !== String(dish.id)) return;
+        imgEl.onload = () => imgEl.classList.add('loaded');
+        imgEl.onerror = () => imgEl.classList.remove('loaded');
+        imgEl.src = url;
+      });
+    }
+
+    /* =========================================================================
+       8. HELPERS
+    ========================================================================= */
+    function haversineKm(a, b, c, d) {
+      const R = 6371, dLat = (c-a)*Math.PI/180, dLng = (d-b)*Math.PI/180;
+      const x = Math.sin(dLat/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+    function getDishStats(dish) {
+      const custom = state.userReviews[dish.id] || [];
+      const totalCount = dish.reviewCount + custom.length;
+      const avg = +(((dish.baseRating * dish.reviewCount) + custom.reduce((s, r) => s + r.rating, 0)) / totalCount).toFixed(1);
+      return { avg, totalCount, allReviews: [...custom, ...dish.sampleReviews] };
+    }
+    const formatPrice = k => `${k}.000đ`;
+
+    function getFilteredPool() {
+      const f = state.filters;
+      return DISHES.filter(d => {
+        if (f.favOnly && !state.favorites.has(d.id)) return false;
+        if (f.cat !== 'all' && d.catId !== f.cat) return false;
+        if (f.district !== 'all' && d.district !== f.district) return false;
+        if (f.price === 'budget' && d.priceK > 45) return false;
+        if (f.price === 'mid' && (d.priceK <= 45 || d.priceK > 90)) return false;
+        if (f.price === 'high' && d.priceK <= 90) return false;
+        if (f.radius !== 'all' && state.userPos && haversineKm(state.userPos.lat, state.userPos.lng, d.lat, d.lng) > Number(f.radius)) return false;
+        return true;
+      });
+    }
+
+    function showToast(msg, icon = '✨') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-item menu-card-strong px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2';
+      el.innerHTML = `<span>${icon}</span><span>${escapeHtml(msg)}</span>`;
+      box.innerHTML = ''; box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.28s'; setTimeout(() => el.remove(), 300); }, 2500);
+    }
+
+    /* =========================================================================
+       9. MOUNT RESULT CARD, MAP & REVIEWS
+    ========================================================================= */
+    const activeCardDOM = document.createElement('div');
+    activeCardDOM.className = 'menu-card-strong overflow-hidden';
+    activeCardDOM.innerHTML = `
+      <div class="relative aspect-[16/10] overflow-hidden border-b-[1.5px]" style="border-color: var(--border-strong); background-color: var(--bg-subtle);">
+        <img id="card-img" alt="" class="dish-photo w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15 pointer-events-none"></div>
+        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+          <span id="card-stamp" class="stamp">Gợi ý hôm nay</span>
+        </div>
+        <div class="absolute top-3 right-3 flex items-center gap-1.5">
+          <button id="btn-change-photo" class="px-2.5 py-1.5 rounded-lg bg-black/55 hover:bg-black/75 text-white text-[11px] font-bold transition">🖼️ Đổi ảnh</button>
+          <button id="btn-card-fav" class="w-9 h-9 rounded-lg bg-white/95 hover:bg-white border-[1.5px] border-[#1F1A17] flex items-center justify-center text-base transition">🤍</button>
+        </div>
+        <div class="absolute bottom-3 left-4 right-4 text-white">
+          <div id="card-cat-label" class="text-[11px] font-bold uppercase tracking-wider text-amber-200 mb-0.5"></div>
+          <h2 id="card-title" class="font-display text-2xl sm:text-[1.7rem] font-bold leading-snug drop-shadow"></h2>
+          <p id="card-shop" class="text-xs sm:text-sm font-medium text-white/90 truncate"></p>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span id="card-rating-pill" class="font-mono-num px-2.5 py-1 rounded-md border" style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--turmeric);"></span>
+          <span id="card-price-pill" class="font-mono-num px-2.5 py-1 rounded-md border" style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--chili);"></span>
+          <span id="card-hours-pill" class="font-mono-num px-2.5 py-1 rounded-md border" style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--pandan);"></span>
+          <span id="card-dist-pill" class="hidden font-mono-num px-2.5 py-1 rounded-md border" style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--pandan);"></span>
+        </div>
+
+        <p id="card-desc" class="text-sm leading-relaxed" style="color: var(--ink-muted);"></p>
+
+        <div class="menu-subtle p-3 flex items-start justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-start gap-2 min-w-0">
+            <span class="text-base mt-0.5">📍</span>
+            <div class="min-w-0">
+              <div id="card-address" class="font-bold leading-snug"></div>
+              <div id="card-tag-note" class="font-hand text-sm mt-0.5" style="color: var(--chili);"></div>
+            </div>
+          </div>
+          <button id="btn-copy-addr" title="Copy địa chỉ" class="btn-paper sfx-hover px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0">Copy</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <a id="btn-gmaps-dir" target="_blank" rel="noopener" class="btn-chili sfx-hover py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">🧭 Chỉ đường</a>
+          <a id="btn-gmaps-near" target="_blank" rel="noopener" class="btn-paper sfx-hover py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">🔎 Quán gần tôi</a>
+          <button id="btn-share-dish" class="col-span-2 sm:col-span-1 btn-paper sfx-hover py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">📋 Rủ bạn đi ăn</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('slot-mount-random').appendChild(activeCardDOM);
+
+    // Map Panel
+    document.getElementById('map-panel-mount').innerHTML = `
+      <div class="menu-card-strong p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base font-bold">Bản Đồ Quán Ăn Sài Gòn</h3>
+            <p class="text-[11px]" style="color: var(--ink-muted);">Bấm ghim để xem nhanh quán &amp; đánh giá</p>
+          </div>
+          <div class="flex items-center gap-1 p-1 rounded-lg border" style="background-color: var(--bg-subtle); border-color: var(--border);">
+            <button id="btn-map-single" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition" style="background-color: var(--chili); color: #fff;">Chỉ quán này</button>
+            <button id="btn-map-all" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition" style="color: var(--ink-muted);">Tất cả (351)</button>
+          </div>
+        </div>
+        <div id="leaflet-map" class="w-full h-[350px] sm:h-[420px] rounded-xl overflow-hidden border-[1.5px]" style="border-color: var(--border-strong);"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <button id="btn-map-geo" class="btn-paper sfx-hover px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5">📡 Định vị GPS của tôi</button>
+          <span id="map-geo-status" class="font-mono-num text-[11px]" style="color: var(--ink-muted);">Trung tâm TP.HCM</span>
+        </div>
+      </div>
+    `;
+
+    // Reviews Section
+    document.getElementById('reviews-mount-random').innerHTML = `
+      <div class="menu-card-strong p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="md:w-72 shrink-0 space-y-3">
+            <h3 class="font-display text-lg font-bold">Sổ Đánh Giá Thực Khách</h3>
+            <div class="flex items-center gap-3">
+              <div id="rev-avg" class="font-mono-num text-4xl font-bold">4.8</div>
+              <div>
+                <div id="rev-stars" class="text-lg leading-none" style="color: var(--turmeric);">★★★★★</div>
+                <div id="rev-total" class="font-mono-num text-xs mt-1" style="color: var(--ink-muted);">120 đánh giá</div>
+              </div>
+            </div>
+            <div id="rev-bars" class="space-y-1.5 pt-1"></div>
+          </div>
+
+          <form id="rev-form" class="flex-1 menu-subtle p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-display text-sm font-bold">Viết vài dòng cảm nhận</span>
+              <div id="draft-stars" class="flex items-center gap-1 text-2xl cursor-pointer select-none"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="rev-author" type="text" maxlength="40" placeholder="Tên của bạn (vd: Minh Quân)" class="menu-input px-3 py-2 text-xs sm:text-sm" required />
+              <select id="rev-tag" class="menu-input px-3 py-2 text-xs sm:text-sm">
+                <option value="Đậm vị">🏷️ Đậm vị</option>
+                <option value="Giá bình dân">🏷️ Giá bình dân</option>
+                <option value="Phục vụ nhanh">🏷️ Phục vụ nhanh</option>
+                <option value="Món ruột">🏷️ Món ruột</option>
+                <option value="Sẽ quay lại">🏷️ Sẽ quay lại</option>
+              </select>
+            </div>
+            <textarea id="rev-text" rows="2" maxlength="300" placeholder="Hương vị thế nào, giá ổn không, nên gọi thêm gì..." class="menu-input w-full px-3 py-2 text-xs sm:text-sm" required></textarea>
+            <button type="submit" class="btn-chili sfx-hover px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold">Đóng dấu &amp; Gửi đánh giá</button>
+          </form>
+        </div>
+        <div id="rev-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    `;
+
+    /* =========================================================================
+       10. RENDER ACTIVE DISH & REVIEWS
+    ========================================================================= */
+    function renderActiveDish(dish, opts = {}) {
+      if (!dish) return;
+      state.activeDish = dish;
+      const st = getDishStats(dish);
+      const isFav = state.favorites.has(dish.id);
+
+      if (opts.pop) {
+        activeCardDOM.classList.remove('animate-slot-pop');
+        void activeCardDOM.offsetWidth;
+        activeCardDOM.classList.add('animate-slot-pop');
+      }
+
+      const stampEl = document.getElementById('card-stamp');
+      stampEl.textContent = isFav ? 'Món ruột' : (opts.fromWheel ? 'Đã chốt quán' : 'Gợi ý hôm nay');
+      stampEl.className = isFav ? 'stamp stamp-pandan' : 'stamp';
+
+      document.getElementById('card-cat-label').textContent = `${dish.catIcon} ${dish.catName}`;
+      document.getElementById('card-title').textContent = dish.name;
+      document.getElementById('card-shop').textContent = `🏪 ${dish.shopName}`;
+      document.getElementById('card-desc').textContent = dish.desc;
+      document.getElementById('card-address').textContent = dish.address;
+      document.getElementById('card-tag-note').textContent = `“${dish.tag}”`;
+
+      document.getElementById('card-rating-pill').textContent = `★ ${st.avg} (${st.totalCount})`;
+      document.getElementById('card-price-pill').textContent = `~${formatPrice(dish.priceK)}`;
+      document.getElementById('card-hours-pill').textContent = `⏰ ${dish.hours}`;
+
+      const distPill = document.getElementById('card-dist-pill');
+      if (state.userPos) {
+        distPill.textContent = `Cách ${haversineKm(state.userPos.lat, state.userPos.lng, dish.lat, dish.lng).toFixed(1)} km`;
+        distPill.classList.remove('hidden');
+      } else { distPill.classList.add('hidden'); }
+
+      document.getElementById('btn-card-fav').textContent = isFav ? '❤️' : '🤍';
+      document.getElementById('btn-gmaps-dir').href = `https://www.google.com/maps/dir/?api=1&destination=${dish.lat},${dish.lng}`;
+      document.getElementById('btn-gmaps-near').href = `https://www.google.com/maps/search/${encodeURIComponent(dish.name + ' near me')}`;
+
+      hydrateImage(document.getElementById('card-img'), dish, false);
+      renderReviews(dish);
+      if (map && !opts.skipMap) focusMapOnDish(dish);
+    }
+
+    function renderReviews(dish) {
+      const st = getDishStats(dish);
+      document.getElementById('rev-avg').textContent = st.avg;
+      document.getElementById('rev-stars').textContent = '★'.repeat(Math.round(st.avg)) + '☆'.repeat(5 - Math.round(st.avg));
+      document.getElementById('rev-total').textContent = `${st.totalCount} lượt đánh giá`;
+
+      const p5 = Math.min(86, Math.max(46, Math.round((st.avg - 3) * 42)));
+      const p4 = Math.max(10, 90 - p5 - 10);
+      const dist = [p5, p4, 8, 2, 1];
+      document.getElementById('rev-bars').innerHTML = [5,4,3,2,1].map((s, i) => `
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-mono-num w-6 font-bold">${s}★</span>
+          <div class="flex-1 h-2 rounded-full overflow-hidden" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
+            <div class="h-full" style="width:${dist[i]}%; background-color: var(--turmeric);"></div>
+          </div>
+          <span class="font-mono-num w-8 text-right text-[11px]" style="color: var(--ink-muted);">${dist[i]}%</span>
+        </div>`).join('');
+
+      document.getElementById('rev-list').innerHTML = st.allReviews.slice(0, 9).map(r => `
+        <div class="menu-card p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display font-bold text-sm">${escapeHtml(r.author)}</span>
+            <span class="text-xs" style="color: var(--turmeric);">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+          </div>
+          <div class="flex items-center gap-2 text-[10px]">
+            <span class="px-2 py-0.5 rounded border font-bold" style="border-color: var(--border); color: var(--pandan);">${escapeHtml(r.tag || 'Ngon')}</span>
+            <span class="font-mono-num" style="color: var(--ink-soft);">${escapeHtml(r.date || 'Vừa xong')}</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">${escapeHtml(r.text)}</p>
+        </div>`).join('');
+    }
+
+    function renderDraftStars() {
+      document.getElementById('draft-stars').innerHTML = [1,2,3,4,5].map(n =>
+        `<span data-star="${n}" style="color:${n <= state.draftStar ? 'var(--turmeric)' : 'var(--border)'}; transition: transform 0.1s;" class="hover:scale-110">★</span>`
+      ).join('');
+    }
+
+    /* =========================================================================
+       11. LEAFLET MAP
+    ========================================================================= */
+    let map = null, singleMarker = null, clusterGroup = null, userMarker = null;
+
+    function makePinIcon(dish) {
+      const cat = CATEGORIES[dish.catId];
+      return L.divIcon({
+        className: '',
+        html: `<div class="custom-pin" style="background:${cat.accent}"><span>${cat.icon}</span></div>`,
+        iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -32]
+      });
+    }
+
+    function makePopupHtml(dish) {
+      const st = getDishStats(dish);
+      const svg = makeDishSVG(dish);
+      return `<div class="w-60 overflow-hidden bg-[#FFFDF8] text-[#1F1A17]">
+        <img src="${state.imgCache[dish.wikiKey]?.url || svg}" onerror="this.src='${svg}'" class="w-full h-28 object-cover" />
+        <div class="p-3 space-y-1">
+          <div style="font-family: Lora, serif;" class="font-bold text-sm leading-snug">${escapeHtml(dish.name)}</div>
+          <div class="text-[11px] font-bold text-[#C43C29]">${escapeHtml(dish.shopName)}</div>
+          <div class="text-[11px] text-[#5C4F45]">${escapeHtml(dish.address)}</div>
+          <div style="font-family: IBM Plex Mono, monospace;" class="flex items-center justify-between text-[11px] font-bold pt-1">
+            <span class="text-[#D98F1E]">★ ${st.avg}</span>
+            <span>~${formatPrice(dish.priceK)}</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function initMap() {
+      map = L.map('leaflet-map', { zoomControl: true }).setView([10.7756, 106.7004], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(map);
+      clusterGroup = L.markerClusterGroup({ maxClusterRadius: 48 });
+      DISHES.forEach(d => {
+        const m = L.marker([d.lat, d.lng], { icon: makePinIcon(d) });
+        m.bindPopup(() => makePopupHtml(d));
+        m.on('click', () => { SoundFX.click(); renderActiveDish(d, { pop: true, skipMap: true }); });
+        clusterGroup.addLayer(m);
+      });
+      focusMapOnDish(state.activeDish, true);
+    }
+
+    function focusMapOnDish(dish, silent = false) {
+      if (!map) return;
+      if (state.mapMode === 'all') {
+        if (!map.hasLayer(clusterGroup)) map.addLayer(clusterGroup);
+        if (singleMarker) { map.removeLayer(singleMarker); singleMarker = null; }
+      } else {
+        if (map.hasLayer(clusterGroup)) map.removeLayer(clusterGroup);
+        if (singleMarker) map.removeLayer(singleMarker);
+        singleMarker = L.marker([dish.lat, dish.lng], { icon: makePinIcon(dish) }).addTo(map);
+        singleMarker.bindPopup(makePopupHtml(dish));
+      }
+      if (!silent) SoundFX.mapFly();
+      map.flyTo([dish.lat, dish.lng], state.mapMode === 'all' ? 14 : 15, { duration: 0.7 });
+      if (singleMarker) setTimeout(() => singleMarker && singleMarker.openPopup(), 420);
+    }
+
+    function requestUserLocation() {
+      const s = document.getElementById('map-geo-status');
+      if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ GPS', '⚠️'); return; }
+      s.textContent = 'Đang dò vị trí...';
+      navigator.geolocation.getCurrentPosition(pos => {
+        state.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        s.textContent = 'Đã khóa GPS • Đang tính km';
+        SoundFX.mapFly();
+        if (map) {
+          if (userMarker) map.removeLayer(userMarker);
+          userMarker = L.circleMarker([state.userPos.lat, state.userPos.lng], {
+            radius: 9, color: '#FFFDF8', weight: 3, fillColor: '#2D5D4B', fillOpacity: 1
+          }).addTo(map).bindPopup('<b>Vị trí của bạn</b>');
+        }
+        renderActiveDish(state.activeDish, { skipMap: true });
+        updatePoolBadge();
+        if (state.tab === 'explore') renderExploreGrid();
+        showToast('Đã định vị! Bạn có thể lọc bán kính gần tôi', '📍');
+      }, () => {
+        s.textContent = 'Chưa bật GPS • Giữ trung tâm SG';
+        showToast('Chưa cấp quyền GPS', 'ℹ️');
+      }, { timeout: 8000 });
+    }
+
+    /* =========================================================================
+       12. RANDOMIZER SLOT + HISTORY
+    ========================================================================= */
+    function addHistory(dish) {
+      state.history = [dish.id, ...state.history.filter(id => id !== dish.id)].slice(0, 10);
+      saveLS(LS.history, state.history);
+      renderHistory();
+    }
+    function renderHistory() {
+      const strip = document.getElementById('history-strip');
+      if (!state.history.length) {
+        strip.innerHTML = `<span class="text-xs italic" style="color: var(--ink-soft);">Chưa có lịch sử quay.</span>`; return;
+      }
+      strip.innerHTML = state.history.map(id => {
+        const d = DISHES.find(x => x.id === id); if (!d) return '';
+        return `<button data-hid="${d.id}" class="btn-paper sfx-hover shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
+          <span>${d.catIcon}</span><span class="max-w-[130px] truncate">${escapeHtml(d.name)}</span>
+        </button>`;
+      }).join('');
+      strip.querySelectorAll('[data-hid]').forEach(b => b.addEventListener('click', () => {
+        SoundFX.click();
+        const d = DISHES.find(x => x.id === Number(b.dataset.hid));
+        if (d) renderActiveDish(d, { pop: true });
+      }));
+    }
+
+    function spinRandomDish() {
+      if (state.isSpinningSlot) return;
+      let pool = getFilteredPool();
+      if (!pool.length) { showToast('Không có món khớp bộ lọc!', '⚠️'); return; }
+      if (state.filters.noRepeat && pool.length > 1) pool = pool.filter(d => d.id !== state.activeDish?.id);
+
+      state.isSpinningSlot = true;
+      const btn = document.getElementById('btn-spin');
+      btn.disabled = true;
+      const finalDish = pool[Math.floor(Math.random() * pool.length)];
+      let step = 0; const total = 11;
+
+      const tick = () => {
+        step++;
+        if (step < total) {
+          const tmp = pool[Math.floor(Math.random() * pool.length)];
+          document.getElementById('card-title').textContent = tmp.name;
+          document.getElementById('card-shop').textContent = `🏪 ${tmp.shopName}`;
+          document.getElementById('card-cat-label').textContent = `${tmp.catIcon} ${tmp.catName}`;
+          SoundFX.slotTick(step, total);
+          setTimeout(tick, 55 + step * 18);
+        } else {
+          state.isSpinningSlot = false; btn.disabled = false;
+          SoundFX.win();
+          launchConfetti();
+          renderActiveDish(finalDish, { pop: true });
+          addHistory(finalDish);
+          showToast(`Chốt món: ${finalDish.name}!`, finalDish.catIcon);
+        }
+      };
+      tick();
+    }
+
+    /* =========================================================================
+       13. LUCKY WHEEL (HTML5 Canvas with accurate Peg-Flapper SFX)
+    ========================================================================= */
+    const WHEEL_COLORS = ['#C43C29','#D98F1E','#2D5D4B','#7A4B3A','#3F4E75','#A83A4E','#9E6310','#24635C','#6B4A33','#B3321E','#4A6B4F','#8E5B32'];
+
+    function refreshWheelPool() {
+      const pool = getFilteredPool();
+      const src = pool.length >= 4 ? pool : DISHES;
+      state.wheelDishes = [...src].sort(() => Math.random() - 0.5).slice(0, Math.min(12, src.length));
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      if (!canvas) return;
+      const size = Math.min(350, canvas.parentElement?.clientWidth || 320);
+      canvas.width = size * 2; canvas.height = size * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      const cx = size / 2, cy = size / 2, r = size / 2 - 4;
+      const n = state.wheelDishes.length || 1;
+      const arc = (Math.PI * 2) / n;
+
+      ctx.clearRect(0, 0, size, size);
+      for (let i = 0; i < n; i++) {
+        const d = state.wheelDishes[i];
+        const start = state.wheelAngle + i * arc;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + arc); ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = '#FFFDF8'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#FFFDF8';
+        ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(d.name.length > 15 ? d.name.slice(0, 14) + '…' : d.name, r - 14, 4);
+        ctx.restore();
+      }
+    }
+
+    function bouncePointer() {
+      const ptr = document.getElementById('wheel-pointer');
+      if (!ptr) return;
+      ptr.classList.remove('pointer-tick');
+      void ptr.offsetWidth;
+      ptr.classList.add('pointer-tick');
+    }
+
+    function spinWheel() {
+      if (state.isSpinningWheel || !state.wheelDishes.length) return;
+      state.isSpinningWheel = true;
+      const spinExtra = Math.PI * 2 * (5 + Math.random() * 3) + Math.random() * Math.PI * 2;
+      const startAngle = state.wheelAngle;
+      const duration = 3800;
+      const startTime = performance.now();
+      const n = state.wheelDishes.length;
+      const arc = (Math.PI * 2) / n;
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3.2);
+        state.wheelAngle = startAngle + spinExtra * ease;
+        drawWheel();
+
+        // Exact boundary peg flapper crossing calculation
+        const norm = ((-Math.PI / 2 - state.wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const curIdx = Math.floor(norm / arc) % n;
+        if (curIdx !== state.lastPegIndex) {
+          state.lastPegIndex = curIdx;
+          const speedRatio = 1 - t;
+          SoundFX.peg(speedRatio);
+          bouncePointer();
+        }
+
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          state.isSpinningWheel = false;
+          const winner = state.wheelDishes[curIdx];
+          SoundFX.win();
+          launchConfetti();
+          renderActiveDish(winner, { pop: true, fromWheel: true });
+          addHistory(winner);
+          showToast(`Vòng quay chọn: ${winner.name}!`, winner.catIcon);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* =========================================================================
+       14. EXPLORE 351 DISHES
+    ========================================================================= */
+    function getExploreFiltered() {
+      const e = state.explore;
+      const q = removeAccents(e.search.trim());
+      const list = DISHES.filter(d => {
+        if (e.favOnly && !state.favorites.has(d.id)) return false;
+        if (e.cat !== 'all' && d.catId !== e.cat) return false;
+        if (e.district !== 'all' && d.district !== e.district) return false;
+        if (e.price === 'budget' && d.priceK > 45) return false;
+        if (e.price === 'mid' && (d.priceK <= 45 || d.priceK > 90)) return false;
+        if (e.price === 'high' && d.priceK <= 90) return false;
+        if (e.minStar > 0 && getDishStats(d).avg < e.minStar) return false;
+        if (q && !d.searchStr.includes(q)) return false;
+        return true;
+      });
+      list.sort((a, b) => {
+        const sa = getDishStats(a), sb = getDishStats(b);
+        if (e.sort === 'rating') return sb.avg - sa.avg || sb.totalCount - sa.totalCount;
+        if (e.sort === 'reviews') return sb.totalCount - sa.totalCount;
+        if (e.sort === 'price_asc') return a.priceK - b.priceK;
+        if (e.sort === 'price_desc') return b.priceK - a.priceK;
+        if (e.sort === 'distance') return state.userPos ? haversineKm(state.userPos.lat, state.userPos.lng, a.lat, a.lng) - haversineKm(state.userPos.lat, state.userPos.lng, b.lat, b.lng) : sb.avg - sa.avg;
+        return 0;
+      });
+      return list;
+    }
+
+    function renderExploreGrid() {
+      const list = getExploreFiltered();
+      const total = list.length;
+      const visible = list.slice(0, state.explore.page * state.explore.perPage);
+      document.getElementById('exp-result-count').textContent = `Hiển thị ${visible.length} / ${total} món (kho ${DISHES.length} món)`;
+      document.getElementById('exp-fav-count').textContent = state.favorites.size;
+
+      const grid = document.getElementById('explore-grid');
+      if (!visible.length) {
+        grid.innerHTML = `<div class="col-span-full menu-card p-10 text-center text-sm" style="color: var(--ink-muted);">Không tìm thấy món ăn nào phù hợp.</div>`;
+        document.getElementById('btn-load-more').classList.add('hidden');
+        return;
+      }
+
+      grid.innerHTML = visible.map(d => {
+        const st = getDishStats(d);
+        const fav = state.favorites.has(d.id);
+        const loc = state.userPos ? `${haversineKm(state.userPos.lat, state.userPos.lng, d.lat, d.lng).toFixed(1)} km` : d.district;
+        return `<article class="menu-card sfx-hover overflow-hidden flex flex-col hover:-translate-y-0.5 transition">
+          <div class="relative aspect-[16/10] overflow-hidden cursor-pointer border-b" style="border-color: var(--border); background-color: var(--bg-subtle);" data-pick="${d.id}">
+            <img data-exp-img="${d.id}" alt="" class="dish-photo w-full h-full object-cover" />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#FFFDF8]/95 border border-[#1F1A17]/30 text-[10px] font-bold text-[#1F1A17]">${d.catIcon} ${d.district}</span>
+            <button data-fav="${d.id}" class="absolute top-2 right-2 w-8 h-8 rounded-lg bg-[#FFFDF8]/95 border border-[#1F1A17] flex items-center justify-center text-sm">${fav ? '❤️' : '🤍'}</button>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+            <div class="cursor-pointer" data-pick="${d.id}">
+              <h4 class="font-display font-bold text-[15px] leading-snug line-clamp-1">${escapeHtml(d.name)}</h4>
+              <p class="text-[11px] mt-0.5 line-clamp-1" style="color: var(--ink-muted);">🏪 ${escapeHtml(d.shopName)} • ${escapeHtml(loc)}</p>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-2 border-t border-dashed" style="border-color: var(--border);">
+              <span class="font-mono-num font-bold" style="color: var(--turmeric);">★ ${st.avg} <span style="color: var(--ink-soft);" class="font-normal">(${st.totalCount})</span></span>
+              <span class="font-mono-num font-bold" style="color: var(--chili);">~${formatPrice(d.priceK)}</span>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      visible.forEach((d, idx) => {
+        const img = grid.querySelector(`[data-exp-img="${d.id}"]`);
+        if (img) setTimeout(() => hydrateImage(img, d, false), (idx % 12) * 35);
+      });
+
+      grid.querySelectorAll('[data-pick]').forEach(el => el.addEventListener('click', () => {
+        SoundFX.click();
+        const d = DISHES.find(x => x.id === Number(el.dataset.pick));
+        if (d) { switchTab('random'); renderActiveDish(d, { pop: true }); }
+      }));
+      grid.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleFavorite(Number(b.dataset.fav));
+        renderExploreGrid();
+      }));
+
+      const more = document.getElementById('btn-load-more');
+      if (visible.length < total) { more.classList.remove('hidden'); more.textContent = `Xem thêm (còn ${total - visible.length} món)...`; }
+      else more.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       15. ACTIONS: FAVORITES, COPY, FONT MOOD, THEME, TABS
+    ========================================================================= */
+    function toggleFavorite(id) {
+      const adding = !state.favorites.has(id);
+      if (adding) { state.favorites.add(id); showToast('Đã lưu vào Món ruột!', '❤️'); }
+      else { state.favorites.delete(id); showToast('Đã bỏ khỏi Món ruột', '💔'); }
+      SoundFX.fav(adding);
+      saveLS(LS.favs, [...state.favorites]);
+      document.getElementById('quick-fav-count').textContent = state.favorites.size;
+      document.getElementById('exp-fav-count').textContent = state.favorites.size;
+      if (state.activeDish?.id === id) renderActiveDish(state.activeDish, { skipMap: true });
+      updatePoolBadge();
+    }
+
+    function copyText(txt, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); SoundFX.chime(); showToast(toastMsg, '📋'); }
+      catch { showToast('Không thể copy tự động', '⚠️'); }
+      ta.remove();
+    }
+
+    function applyFontMood(mood) {
+      state.fontMood = mood;
+      document.documentElement.setAttribute('data-font', mood);
+      saveLS(LS.font, mood);
+      document.querySelectorAll('.font-mood-btn').forEach(b => {
+        const active = b.dataset.fontMood === mood;
+        b.style.borderColor = active ? 'var(--chili)' : 'var(--border)';
+        b.style.backgroundColor = active ? 'var(--bg-subtle)' : 'var(--bg-card)';
+        b.style.color = active ? 'var(--chili)' : 'var(--ink)';
+      });
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      saveLS(LS.theme, theme);
+      document.getElementById('btn-theme').textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    function syncSoundUI() {
+      document.getElementById('btn-sound-toggle').textContent = SoundFX.cfg.enabled ? '🔊' : '🔇';
+      document.getElementById('rng-master-vol').value = Math.round(SoundFX.cfg.volume * 100);
+      document.getElementById('pop-vol-label').textContent = `${Math.round(SoundFX.cfg.volume * 100)}%`;
+      document.getElementById('chk-hover-sfx').checked = SoundFX.cfg.hoverOn;
+      document.getElementById('chk-ambience').checked = SoundFX.cfg.ambienceOn;
+      document.getElementById('rng-amb-vol').value = Math.round(SoundFX.cfg.ambienceVol * 100);
+      document.querySelectorAll('.pack-btn').forEach(b => {
+        const active = b.dataset.pack === SoundFX.cfg.pack;
+        b.style.borderColor = active ? 'var(--chili)' : 'var(--border)';
+        b.style.backgroundColor = active ? 'var(--bg-subtle)' : 'var(--bg-card)';
+        b.style.color = active ? 'var(--chili)' : 'var(--ink)';
+      });
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      ['random','wheel','explore'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
+      document.getElementById('shared-filters').classList.toggle('hidden', tab === 'explore');
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.style.backgroundColor = active ? 'var(--chili)' : 'var(--bg-card)';
+        b.style.color = active ? '#FFFDF8' : 'var(--ink)';
+        b.style.borderColor = active ? 'var(--border-strong)' : 'var(--border)';
+      });
+      if (tab === 'wheel') {
+        document.getElementById('slot-mount-wheel').appendChild(activeCardDOM);
+        if (!state.wheelDishes.length) refreshWheelPool(); else drawWheel();
+      } else if (tab === 'random') {
+        document.getElementById('slot-mount-random').appendChild(activeCardDOM);
+        setTimeout(() => map && map.invalidateSize(), 150);
+      } else { renderExploreGrid(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updatePoolBadge() {
+      document.getElementById('pool-badge').textContent = `${getFilteredPool().length} món phù hợp`;
+    }
+
+    /* =========================================================================
+       16. BINDINGS & INIT
+    ========================================================================= */
+    function bindEvents() {
+      // Unlock Web Audio on first user interaction
+      ['pointerdown','keydown'].forEach(ev => window.addEventListener(ev, () => SoundFX.unlock(), { once: true }));
+      // Delegated hover SFX
+      document.addEventListener('pointerenter', e => {
+        if (e.target && e.target.closest && e.target.closest('.sfx-hover')) SoundFX.hover();
+      }, true);
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => { SoundFX.click(); switchTab(b.dataset.tab); }));
+
+      // Header Theme, Sound & Settings Popover
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        SoundFX.click();
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        showToast(state.theme === 'dark' ? 'Chế độ Sài Gòn về đêm' : 'Chế độ Giấy kem ban ngày', state.theme === 'dark' ? '🌙' : '☀️');
+      });
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        SoundFX.setEnabled(!SoundFX.cfg.enabled); syncSoundUI();
+        if (SoundFX.cfg.enabled) SoundFX.click();
+      });
+      const pop = document.getElementById('settings-popover');
+      document.getElementById('btn-settings-open').addEventListener('click', e => {
+        e.stopPropagation(); SoundFX.click(); pop.classList.toggle('hidden');
+      });
+      document.getElementById('btn-settings-close').addEventListener('click', () => { SoundFX.click(); pop.classList.add('hidden'); });
+      document.addEventListener('click', e => { if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target.id !== 'btn-settings-open') pop.classList.add('hidden'); });
+
+      // Font Mood
+      document.querySelectorAll('.font-mood-btn').forEach(b => b.addEventListener('click', () => {
+        SoundFX.click(); applyFontMood(b.dataset.fontMood);
+      }));
+
+      // Sound Settings
+      document.getElementById('rng-master-vol').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        SoundFX.setVolume(v / 100);
+        document.getElementById('pop-vol-label').textContent = `${v}%`;
+      });
+      document.querySelectorAll('.pack-btn').forEach(b => b.addEventListener('click', () => {
+        SoundFX.setPack(b.dataset.pack); syncSoundUI();
+      }));
+      document.getElementById('chk-hover-sfx').addEventListener('change', e => SoundFX.setHoverOn(e.target.checked));
+      document.getElementById('chk-ambience').addEventListener('change', e => SoundFX.setAmbience(e.target.checked));
+      document.getElementById('rng-amb-vol').addEventListener('input', e => SoundFX.setAmbience(SoundFX.cfg.ambienceOn, Number(e.target.value) / 100));
+      document.getElementById('btn-test-sfx').addEventListener('click', () => { SoundFX.setEnabled(true); syncSoundUI(); SoundFX.win(); });
+
+      // Main Actions
+      document.getElementById('btn-spin').addEventListener('click', spinRandomDish);
+      document.getElementById('btn-geo-header').addEventListener('click', () => { SoundFX.click(); requestUserLocation(); });
+      document.getElementById('btn-map-geo').addEventListener('click', () => { SoundFX.click(); requestUserLocation(); });
+      document.getElementById('btn-card-fav').addEventListener('click', () => toggleFavorite(state.activeDish.id));
+      document.getElementById('btn-change-photo').addEventListener('click', () => {
+        SoundFX.click(); showToast('Đang tìm ảnh thực tế khác...', '🖼️');
+        hydrateImage(document.getElementById('card-img'), state.activeDish, true);
+      });
+      document.getElementById('btn-copy-addr').addEventListener('click', () => copyText(state.activeDish.address, 'Đã sao chép địa chỉ quán!'));
+      document.getElementById('btn-share-dish').addEventListener('click', () => {
+        const d = state.activeDish, st = getDishStats(d);
+        copyText(`🍽️ Hôm nay ăn: ${d.name} (~${formatPrice(d.priceK)})\n🏪 ${d.shopName}\n📍 ${d.address}\n★ ${st.avg}/5 (${st.totalCount} lượt)\n🗺️ https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}`, 'Đã sao chép kèo ăn gửi bạn bè!');
+      });
+      document.getElementById('btn-quick-fav').addEventListener('click', () => {
+        SoundFX.click(); state.explore.favOnly = true; switchTab('explore');
+      });
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        SoundFX.chime(); state.history = []; saveLS(LS.history, []); renderHistory();
+      });
+
+      // Map mode
+      document.getElementById('btn-map-single').addEventListener('click', () => {
+        SoundFX.click(); state.mapMode = 'single';
+        document.getElementById('btn-map-single').style.cssText = 'background-color: var(--chili); color: #fff;';
+        document.getElementById('btn-map-all').style.cssText = 'background-color: transparent; color: var(--ink-muted);';
+        focusMapOnDish(state.activeDish);
+      });
+      document.getElementById('btn-map-all').addEventListener('click', () => {
+        SoundFX.click(); state.mapMode = 'all';
+        document.getElementById('btn-map-all').style.cssText = 'background-color: var(--chili); color: #fff;';
+        document.getElementById('btn-map-single').style.cssText = 'background-color: transparent; color: var(--ink-muted);';
+        focusMapOnDish(state.activeDish);
+      });
+
+      // Filters
+      ['cat','district','price','radius'].forEach(k => document.getElementById('flt-' + k).addEventListener('change', e => {
+        SoundFX.click(); state.filters[k] = e.target.value;
+        if (k === 'radius' && e.target.value !== 'all' && !state.userPos) requestUserLocation();
+        updatePoolBadge(); if (state.tab === 'wheel') refreshWheelPool();
+      }));
+      document.getElementById('chk-no-repeat').addEventListener('change', e => { SoundFX.click(); state.filters.noRepeat = e.target.checked; });
+      document.getElementById('chk-fav-filter').addEventListener('change', e => { SoundFX.click(); state.filters.favOnly = e.target.checked; updatePoolBadge(); if (state.tab === 'wheel') refreshWheelPool(); });
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        SoundFX.chime();
+        state.filters = { cat:'all', district:'all', price:'all', radius:'all', noRepeat:true, favOnly:false };
+        ['cat','district','price','radius'].forEach(k => document.getElementById('flt-' + k).value = 'all');
+        document.getElementById('chk-no-repeat').checked = true;
+        document.getElementById('chk-fav-filter').checked = false;
+        updatePoolBadge(); if (state.tab === 'wheel') refreshWheelPool();
+        showToast('Đã đặt lại bộ lọc', '🔄');
+      });
+
+      // Wheel
+      document.getElementById('btn-shuffle-wheel').addEventListener('click', () => { SoundFX.click(); refreshWheelPool(); });
+      document.getElementById('btn-wheel-spin').addEventListener('click', spinWheel);
+      document.getElementById('btn-wheel-spin-wide').addEventListener('click', spinWheel);
+      document.getElementById('btn-jump-to-random-map').addEventListener('click', () => { SoundFX.click(); switchTab('random'); });
+
+      // Explore
+      let sTimer = null;
+      document.getElementById('exp-search').addEventListener('input', e => {
+        clearTimeout(sTimer);
+        sTimer = setTimeout(() => { state.explore.search = e.target.value; state.explore.page = 1; renderExploreGrid(); }, 180);
+      });
+      document.getElementById('exp-fav-only').addEventListener('click', () => {
+        SoundFX.click(); state.explore.favOnly = !state.explore.favOnly; state.explore.page = 1; renderExploreGrid();
+      });
+      ['sort','cat','district','price','min-star'].forEach(k => document.getElementById('exp-' + k).addEventListener('change', e => {
+        SoundFX.click();
+        state.explore[k === 'min-star' ? 'minStar' : k] = k === 'min-star' ? Number(e.target.value) : e.target.value;
+        state.explore.page = 1; renderExploreGrid();
+      }));
+      document.getElementById('exp-reset').addEventListener('click', () => {
+        SoundFX.chime();
+        state.explore = { search:'', favOnly:false, sort:'rating', cat:'all', district:'all', price:'all', minStar:0, page:1, perPage:24 };
+        document.getElementById('exp-search').value = '';
+        ['cat','district','price'].forEach(k => document.getElementById('exp-' + k).value = 'all');
+        document.getElementById('exp-min-star').value = '0';
+        document.getElementById('exp-sort').value = 'rating';
+        renderExploreGrid();
+      });
+      document.getElementById('btn-load-more').addEventListener('click', () => { SoundFX.click(); state.explore.page++; renderExploreGrid(); });
+
+      // Pentatonic Stars & Review Stamp
+      document.getElementById('draft-stars').addEventListener('click', e => {
+        const s = Number(e.target.dataset.star);
+        if (s) { state.draftStar = s; SoundFX.star(s); renderDraftStars(); }
+      });
+      document.getElementById('rev-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const author = document.getElementById('rev-author').value.trim();
+        const text = document.getElementById('rev-text').value.trim();
+        const tag = document.getElementById('rev-tag').value;
+        if (!author || !text) return;
+        const id = state.activeDish.id;
+        if (!state.userReviews[id]) state.userReviews[id] = [];
+        state.userReviews[id].unshift({ author, rating: state.draftStar, date: 'Vừa xong', tag, text });
+        saveLS(LS.reviews, state.userReviews);
+        SoundFX.stamp();
+        e.target.reset(); state.draftStar = 5; renderDraftStars();
+        renderActiveDish(state.activeDish, { skipMap: true });
+        showToast('Đã đóng dấu đánh giá!', '⭐');
+      });
+
+      window.addEventListener('resize', () => { if (state.tab === 'wheel') drawWheel(); if (map) map.invalidateSize(); });
+    }
+
+    function populateSelects() {
+      const catOpts = Object.values(CATEGORIES).map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+      const distOpts = DISTRICTS.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+      document.getElementById('flt-cat').innerHTML += catOpts;
+      document.getElementById('flt-district').innerHTML += distOpts;
+      document.getElementById('exp-cat').innerHTML = `<option value="all">Tất cả danh mục</option>` + catOpts;
+      document.getElementById('exp-district').innerHTML = `<option value="all">Tất cả quận</option>` + distOpts;
+    }
+
+    function init() {
+      document.getElementById('header-count').textContent = `${DISHES.length} món Sài Gòn`;
+      document.getElementById('nav-explore-count').textContent = DISHES.length;
+      document.getElementById('quick-fav-count').textContent = state.favorites.size;
+      document.getElementById('exp-fav-count').textContent = state.favorites.size;
+
+      applyTheme(state.theme);
+      applyFontMood(state.fontMood);
+      syncSoundUI();
+      populateSelects();
+      renderDraftStars();
+      renderHistory();
+      bindEvents();
+      switchTab('random');
+      initMap();
+      renderActiveDish(DISHES[Math.floor(Math.random() * DISHES.length)], { skipMap: false });
+      updatePoolBadge();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>
